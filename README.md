@@ -31,13 +31,44 @@ The game serves as an **RLHF (Reinforcement Learning from Human Feedback)** expe
 ## 1. Repository Structure
 
 ```
-Kafich-RL/
-├── docs/                           # Weekly deliverables, proposals, and reports
-├── figs/                           # Figures and visualisations
-├── utils/                          # Helper utilities
-├── .gitignore
-├── requirements.txt
-└── README.md
+  Kafich-RL/
+  │
+  ├── docs/
+  │ ├── proposal.pdf
+  │
+  ├── figs/ # Small images only (<5 MB each)
+  │ ├── .gitkeep
+  │
+  ├── godot/ # Godot 4.x project (the simulator)
+  │ ├── .gitkeep
+  │
+  ├── python/ # Python side (RL + bridge)
+  │ ├── envs/
+  │ │ └── kafana_env.py # Gymnasium environment wrapper
+  │ ├── bridge/
+  │ │ ├── server.py # TCP server — Godot connects here
+  │ │ └── protocol.py # Shared JSON schema (state/action)
+  │ ├── agents/
+  │ │ └── attitude.py # Attitude update logic (negativity bias)
+  │ ├── training/
+  │ │ ├── train_agent_a.py # No manager feedback
+  │ │ ├── train_agent_b.py # With manager feedback (RLHF)
+  │ │ ├── train_random.py # Sanity-check random policy
+  │ │ └── evaluate.py # Runs 10 seeds × 1000 episodes
+  │ ├── configs/
+  │ │ ├── drinks.json # Drink recipes (shared action sequences)
+  │ │ ├── customers.json # 50 NPC parameter ranges
+  │ │ └── hyperparams.yaml # DQN hyperparameters per agent
+  │ └── utils/
+  │ ├── logging.py
+  │ └── plotting.py # Convergence curves → figs/
+  │
+  ├── utils/ # Shared helper scripts (root-level)
+  │ └── check_bridge.py # One-shot TCP smoke test
+  │
+  ├── .gitignore
+  ├── README.md
+  └── requirements.txt
 ```
 
 ## 2. Gameplay & Mechanics
