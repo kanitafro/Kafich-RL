@@ -1,0 +1,141 @@
+# Project tasks
+
+### Always sync in both repos
+- [ ] docs/real_game.md
+- [ ] The repo structure in README.md after each commit
+
+### Backlog
+- [ ] Consider comparing DQN with Q-learning or SARSA (for course experiment)
+- [ ] Add extra agent actions (taking out trash, washing dishes, closing out the cafe, wiping tables) 
+
+## Phase 1: Initializing the project (due 20.12.2026.)
+
+**Week 1**: 30.11.-6.12.  
+**Week 2**: 7.12.-13.12.  
+**Week 3**: 14.12.-20.12. 
+
+<style>
+  table {
+    border-collapse: collapse; /* Ensures borders connect smoothly */
+  }
+  td:nth-child(1) {
+    font-weight: bold;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    border-right: 2px solid white; /* Adjust thickness and color here */
+
+  }
+  td:nth-child(3) {
+    font-weight: bold;
+  }
+  th:nth-child(4),
+  td:nth-child(4) {
+    border-right: 2px solid white; /* Adjust thickness and color here */
+  }
+  td:nth-child(5) {
+    font-weight: bold;
+  }
+</style>
+| Day   | Duration worked |  Day  | Duration worked |  Day  | Duration worked |
+| ----- | ------ | ----- | ------ | ----- | ------ |
+| 30.11. | cca 4 hrs | 7.12.  |    |  14.12.   |   | 
+| 1.12. | cca 2 hrs | 8.12.  |    |  15.12.   |   | 
+| 2.12. | cca 3.5 hrs | 9.12. |    |  16.12.   |   | 
+| 3.12. |  | 10.12. |    |  17.12.   |   | 
+| 4.12. |  | 11.12. |    |  18.12.   |   | 
+| 5.12. |  | 12.12. |    |  19.12.   |   | 
+| 6.12. |  | 13.12. |    |  20.12.   |   | 
+
+### Step 0 — Repository & Environment (½ day)
+
+- [x] Create the GitHub repo `Kafich-RL` 
+- [x] Add the `.gitignore` above
+- [x] Create `requirements.txt`
+- [x] Create `docs/private/` and move the existing `decisions.md` into it
+- [x] Create coplete project structure with empty `py` and `json` files
+- [x] Commit: `"chore: initial repo structure, gitignore, requirements"` ***(done 30.11.2026.)***
+
+**NOTE (1.12.2026.)**: I realized that the differences between the course experiment and real game need to be defined better. So, I decided to make another (private repo) to store my code for the real game
+
+- [x] Get the SSH key ***(done: 1.12.2026.)***
+- [x] Create new ***private*** repo `Kafich-game` 
+- [x] Create repo structure (`.gitignore` update, file structure, open godot)
+- [x] Define how each repo is updated (in parallel or the real game is updated after all of the course experiment is finished)
+  - **Phase 1** (now → 20.12.2026): `Kafich-RL` is primary. `Kafich-game` is scaffold only.
+  - **Phase 2** (21.12.2026 → 22.1.2027(finals start)): Copy attitude.py + reward constants from Kafich-RL to Kafich-game.
+  - **Phase 3** (until mid Feb): Kafich-game is primary. Kafich-RL is frozen.
+  - real_game.md is the only shared file. Sync manually when meaningful changes occur.
+- [x] Define what am I presenting: the results of the experiment with DQN BUT how do I demonstrate the game?
+  - 10-min presentation: 1 min motivation, 9 min DQN results, 3 min Godot demo, 2 min real-game translation, + Q&A.
+  - Live demo: Agent A vs Agent B side-by-side in Godot, both loading trained models via Python bridge.
+  - Backup: 2-min screen recording in case the live demo crashes.
+  - Report covers the full experiment; presentation is a highlight reel.
+  
+- [x] Write the `real_game.md` for differences between the versions
+- [x] Address the design decisions and algorithm for the real game ***(done: 2.12.2026.)***
+
+
+### Step 1 — Godot Scene Foundation (Week 1)
+- [x] Install Godot 4.x ***(done: July 2026)***
+- [ ] Create a new 3D project inside godot/
+- [ ] Add an isometric camera (orthogonal projection, ~45° angle)
+- [ ] Build a 10×10 TileMap floor (scale down from 20×20 for the prototype)
+- [ ] Add a Player capsule with click-to-move
+- [ ] Add walls (StaticBody2D) around the cafe perimeter
+- [ ] Commit: `"feat(godot): isometric cafe scene with player movement"`
+
+### Step 2 — De-Risk the Bridge Early (Week 1, Day 5)
+
+Do this before Week 4. The Godot ↔ Python bridge is your highest-risk item. Prove it works with a "hello world" message now.
+
+- [ ] Write `utils/check_bridge.py` — a 20-line TCP server that prints what it receives
+- [ ] Write `godot/scripts/bridge.gd` — sends {"msg": "hello"} on _ready()
+- [ ] Run the server, run the Godot scene, confirm the server prints hello
+- [ ] Commit: `"feat(bridge): minimal TCP smoke test passing"`
+
+If this fails, switch immediately to the file-based fallback (state.json / action.json) from your risk plan.
+
+### Step 3 — Cafe Mechanics Without RL (Week 2)
+- [ ] `Customer.tscn` spawns at the door, walks to a seat
+- [ ] `OrderBubble.tscn` shows the ordered drink
+- [ ] `FeedbackPanel.tscn` with three buttons: Praise / Criticize / Ignore
+- [ ] Manual drink-making buttons (no RL — you click the 4 steps yourself)
+- [ ] Serve button → customer leaves happy/sad
+- [ ] Commit: `"feat(godot): playable cafe loop without RL (safety net)"`
+
+This is your safety net. If RL fails later, you still have a game demo.
+
+### Step 4 — Gymnasium Wrapper (Week 3)
+
+- [ ] Write `python/envs/kafana_env.py` with reset(), step(), observation_space, action_space
+- [ ] Define state as the 29-dimensional vector from the README
+- [ ] Define action as the 12 discrete primitives
+- [ ] Wire the bridge so the env sends state → receives action
+- [ ] Test with `gymnasium.utils.env_checker.check_env()`
+- [ ] Commit: `"feat(python): Gymnasium wrapper passing env_checker"`
+
+### Step 5 — Sanity Check (Week 3, End)
+- [ ] Run a random policy for 1 hour
+
+    ```bash
+    python python/training/train_random.py
+    ```
+
+- [ ] Confirm: the bridge does not crash, episodes terminate cleanly, rewards accumulate
+- [ ] Commit: `"chore: random-policy sanity check passing"`
+
+### Report
+- [ ] Write introduction and literature review
+
+## Phase 2: Finishing the Course Experiment (due 22.1.2027.)
+
+- [ ] Report written
+
+## Phase 3: The real game design integration (due cca mid Feb 2027)
+
+### Presentation
+- [ ] Make the presentation using provided template
+- [ ] Record backup demo video by **[7 days before presentation day]**.
+- [ ] Rehearse 10-min timing by **[presentation day TBD - cca Feb 2027]**.
+

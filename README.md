@@ -35,6 +35,7 @@ The game serves as an **RLHF (Reinforcement Learning from Human Feedback)** expe
   │
   ├── docs/
   │ ├── proposal.pdf
+  │ └── todo.md
   │
   ├── figs/ # Small images only (<5 MB each)
   │ ├── .gitkeep
@@ -122,9 +123,10 @@ Instead of 40+ actions for 5 drinks, the agent learns ~10-12 shared action primi
 9. `Serve`
 10. `Wait` (Crucial for tea steeping or allowing the machine to finish)
 
-**Extra Chores (Integrated into Action Space)**
-To make the environment richer, I added 2 extra actions to the action space:
-11. `Wash Dishes`
+**Extra Chores (integrated into action space)**
+To make the environment richer, I added 2 extra actions to the action space:  
+
+11. `Wash Dishes`  
 12. `Take Out Trash`
 
 #### The 5 Drinks (Sequences)
