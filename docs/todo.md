@@ -16,14 +16,14 @@
 
 <style>
   table {
-    border-collapse: collapse; /* Ensures borders connect smoothly */
+    border-collapse: collapse;
   }
   td:nth-child(1) {
     font-weight: bold;
   }
   th:nth-child(2),
   td:nth-child(2) {
-    border-right: 2px solid white; /* Adjust thickness and color here */
+    border-right: 2px solid white;
 
   }
   td:nth-child(3) {
@@ -31,7 +31,7 @@
   }
   th:nth-child(4),
   td:nth-child(4) {
-    border-right: 2px solid white; /* Adjust thickness and color here */
+    border-right: 2px solid white; 
   }
   td:nth-child(5) {
     font-weight: bold;
