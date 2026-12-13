@@ -1,0 +1,9 @@
+[gd_resource type="CylinderMesh" format=3 uid="uid://6dt1rk8at4yb"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n3j2s"]
+
+[resource]
+lightmap_size_hint = Vector2i(19, 20)
+material = SubResource("StandardMaterial3D_n3j2s")
+uv2_padding = 3.31
+height = 1.72

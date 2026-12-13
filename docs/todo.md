@@ -39,13 +39,13 @@
 </style>
 | Day   | Duration worked |  Day  | Duration worked |  Day  | Duration worked |
 | ----- | ------ | ----- | ------ | ----- | ------ |
-| 30.11. | cca 4 hrs | 7.12.  |    |  14.12.   |   | 
-| 1.12. | cca 2 hrs | 8.12.  |    |  15.12.   |   | 
-| 2.12. | cca 3.5 hrs | 9.12. |    |  16.12.   |   | 
-| 3.12. |  | 10.12. |    |  17.12.   |   | 
-| 4.12. |  | 11.12. |    |  18.12.   |   | 
-| 5.12. |  | 12.12. |    |  19.12.   |   | 
-| 6.12. |  | 13.12. |    |  20.12.   |   | 
+| 30.11. | cca 4 hrs | 7.12.  | -  |  14.12.   |   | 
+| 1.12. | cca 2 hrs | 8.12.  | -  |  15.12.   |   | 
+| 2.12. | cca 3.5 hrs | 9.12. | -  |  16.12.   |   | 
+| 3.12. | - | 10.12. | -  |  17.12.   |   | 
+| 4.12. | - | 11.12. | -  |  18.12.   |   | 
+| 5.12. | - | 12.12. | cca 1 hr  |  19.12.   |   | 
+| 6.12. | - | 13.12. | cca 3 hrs  |  20.12.   |   | 
 
 ### Step 0 — Repository & Environment (½ day)
 
@@ -78,12 +78,12 @@
 
 ### Step 1 — Godot Scene Foundation (Week 1)
 - [x] Install Godot 4.x ***(done: July 2026)***
-- [ ] Create a new 3D project inside godot/
-- [ ] Add an isometric camera (orthogonal projection, ~45° angle)
-- [ ] Build a 10×10 TileMap floor (scale down from 20×20 for the prototype)
-- [ ] Add a Player capsule with click-to-move
-- [ ] Add walls (StaticBody2D) around the cafe perimeter
-- [ ] Commit: `"feat(godot): isometric cafe scene with player movement"`
+- [x] Create a new 3D project inside godot/
+- [x] Add an isometric camera (orthogonal, `(-35.264°, 45°, 0°)` angle)
+- [x] Build a 10×10 TileMap floor (scale down from 20×20 for the prototype)
+- [x] Add a Player capsule with click-to-move (`player.gd` script)
+- [x] Add walls (StaticBody2D) around the cafe perimeter
+- [x] Commit: `"feat(godot): isometric cafe scene with player movement"` ***(done 13.12.2026.)***
 
 ### Step 2 — De-Risk the Bridge Early (Week 1, Day 5)
 
