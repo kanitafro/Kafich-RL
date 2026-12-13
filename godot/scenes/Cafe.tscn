@@ -2,6 +2,7 @@
 
 [ext_resource type="MeshLibrary" uid="uid://be4kg11bu1cil" path="res://assets/meshlibraries/cafe_meshlibrary1.tres" id="1_nhayl"]
 [ext_resource type="PackedScene" uid="uid://epg4hrdffbv2" path="res://scenes/Player.tscn" id="2_5ge08"]
+[ext_resource type="Script" uid="uid://bxsf11o7ae014" path="res://scripts/bridge.gd" id="3_wn252"]
 
 [node name="Cafe" type="Node3D" unique_id=1954551391]
 
@@ -32,3 +33,6 @@ transform = Transform3D(0.2409374, -0.23425671, 0.94184554, -0.023675164, 0.9687
 light_energy = 0.97
 light_indirect_energy = 1.19
 light_volumetric_fog_energy = 0.0
+
+[node name="Bridge" type="Node" parent="." unique_id=1848043479]
+script = ExtResource("3_wn252")

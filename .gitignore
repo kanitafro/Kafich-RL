@@ -10,6 +10,7 @@ godot/.godot/
 godot/export.cfg
 godot/export_presets.cfg
 *.import
+godot/scenes/old_room.*
 
 
 # OS

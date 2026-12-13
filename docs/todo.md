@@ -89,12 +89,27 @@
 
 Do this before Week 4. The Godot ↔ Python bridge is your highest-risk item. Prove it works with a "hello world" message now.
 
-- [ ] Write `utils/check_bridge.py` — a 20-line TCP server that prints what it receives
-- [ ] Write `godot/scripts/bridge.gd` — sends {"msg": "hello"} on _ready()
-- [ ] Run the server, run the Godot scene, confirm the server prints hello
-- [ ] Commit: `"feat(bridge): minimal TCP smoke test passing"`
+- [x] Write `python/bridge/server.py` — a 20-line TCP server that prints what it receives
+- [x] Write `godot/scripts/bridge.gd` — sends {"msg": "hello"} on _ready()
+- [x] Run the server, run the Godot scene, confirm the server prints hello
+- [x] Commit: `"feat(bridge): minimal TCP smoke test passing"`  
+  Output cmd: 
+  ```bash
+  python python/bridge/server.py
 
-If this fails, switch immediately to the file-based fallback (state.json / action.json) from your risk plan.
+  [SERVER] Listening on 127.0.0.1:5005... Waiting for Godot to connect.
+  [SERVER] Connected to Godot at ('127.0.0.1', 62518)!
+  [SERVER] Received from Godot:
+  [SERVER] Received from Godot: Hello from Godot!
+  [SERVER] Godot disconnected.
+  ```
+  Output Godot.
+  ```bash
+  [GODOT] Attempting to connect to Python server...
+  [GODOT] Sent to Python: Hello from Godot!
+  ```
+
+  ***(done: 13.12.2026.)***
 
 ### Step 3 — Cafe Mechanics Without RL (Week 2)
 - [ ] `Customer.tscn` spawns at the door, walks to a seat
