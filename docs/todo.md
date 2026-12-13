@@ -45,7 +45,7 @@
 | 3.12. | - | 10.12. | -  |  17.12.   |   | 
 | 4.12. | - | 11.12. | -  |  18.12.   |   | 
 | 5.12. | - | 12.12. | cca 1 hr  |  19.12.   |   | 
-| 6.12. | - | 13.12. | cca 3 hrs  |  20.12.   |   | 
+| 6.12. | - | 13.12. | cca 4.5 hrs  |  20.12.   |   | 
 
 ### Step 0 — Repository & Environment (½ day)
 
@@ -110,8 +110,51 @@ Do this before Week 4. The Godot ↔ Python bridge is your highest-risk item. Pr
   ```
 
   ***(done: 13.12.2026.)***
+  
+- [x] Upgrade the bridge to send mock game data
+  cmd output: 
+  ```bash
+  python python/bridge/server.py
+
+  [SERVER] Listening on 127.0.0.1:5005... Waiting for Godot to connect.
+  [SERVER] Connected to Godot at ('127.0.0.1', 54048)!
+  [SERVER] Received State: {'attitude': 50, 'customer_patience': 0.8, 'drink_order': 'latte', 'step': 3}
+  [SERVER] Sent Action: 8
+  [SERVER] Received State: {'attitude': 50, 'customer_patience': 0.8, 'drink_order': 'latte', 'step': 3}
+  [SERVER] Sent Action: 7
+  [SERVER] Received State: {'attitude': 50, 'customer_patience': 0.8, 'drink_order': 'latte', 'step': 3}
+  [SERVER] Sent Action: 4
+  [SERVER] Received State: {'attitude': 50, 'customer_patience': 0.8, 'drink_order': 'latte', 'step': 3}
+  [SERVER] Sent Action: 9
+  [SERVER] Received State: {'attitude': 50, 'customer_patience': 0.8, 'drink_order': 'latte', 'step': 3}
+  [SERVER] Sent Action: 4
+  ...(and so on)
+  ```
+  Godot output:
+  ```bash
+  [GODOT] Attempting to connect to Python server...
+  [GODOT] Received Action from Python: 8.0
+  [GODOT] Received Action from Python: 7.0
+  [GODOT] Received Action from Python: 4.0
+  [GODOT] Received Action from Python: 9.0
+  [GODOT] Received Action from Python: 4.0
+  ...(and so on)
+  ```
+- [x] Commit: `"feat(bridge): two-way JSON TCP bridge working between Godot and Python"` ***(done: 13.12.2026.)***
+
 
 ### Step 3 — Cafe Mechanics Without RL (Week 2)
+
+- [x] Duplicate `Player.tscn` and make `Agent.tscn`
+- [x] Recolor Agent's cylinder so Player and Agent can be differentiated
+- [x] Add a counter with `CSGBox3D` (and turn on collision)
+- [x] Add a `CanvasLayer` in `Cafe.tscn` as a child of the root
+- [x] Add a `Control` node as a child to `CanvasLayer` and rename it **FeedbackUI**. Set its **Layout > Anchors Preset** to **Bottom Wide**.
+- [x] Add an `HBoxContainer` as a child to `CanvasLayer` and set its **Layout > Anchors Preset** to **Center Bottom**.
+- [x] Right-click the  and Add 3 `Button` nodes to `HBoxContainer`: **PraiseBtn**, **CriticizeBtn**, and **IgnoreBtn** (and add custom msgs)
+- [x] Commit: **`"feat(godot): added Agent, Counter, Feedback UI, and connected bridge actions"`** ***(done: 13.12.2026.)***
+
+Customer NPCs:
 - [ ] `Customer.tscn` spawns at the door, walks to a seat
 - [ ] `OrderBubble.tscn` shows the ordered drink
 - [ ] `FeedbackPanel.tscn` with three buttons: Praise / Criticize / Ignore

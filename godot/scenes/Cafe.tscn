@@ -42,7 +42,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
 camera = NodePath("../Camera3D")
 
 [node name="Agent" parent="." unique_id=434152210 instance=ExtResource("3_fynku")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8472395, -3.6771717)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9514993, 0.8472395, -3.6771717)
 
 [node name="Bridge" type="Node" parent="." unique_id=1848043479]
 script = ExtResource("3_wn252")

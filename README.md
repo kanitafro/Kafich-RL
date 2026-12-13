@@ -9,6 +9,12 @@
 
 The game serves as an **RLHF (Reinforcement Learning from Human Feedback)** experiment. It investigates how intermittent, sparse human feedback (praise/criticism) affects the convergence speed and final performance of an RL agent learning a multi-step sequential task in a stochastic environment.
 
+<p align="left">
+  <img src="figs/week2_update.png" alt="Current status of the game" width="600">  
+</p>
+
+***Current status (as of 13.12.2026.)**: human player is white cylinder (movable) and agent is blue cylinder behind the counter on a 10x10 grid*
+
 ## Table of Contents
 
 
