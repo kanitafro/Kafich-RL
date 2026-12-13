@@ -42,7 +42,8 @@ func _process(delta):
 					var parse_error = json.parse(line)
 					if parse_error == OK:
 						var action_data = json.data
-						print("[GODOT] Received Action from Python: ", action_data["action"])
+						var action_id = int(action_data["action"]) # Convert float to int
+						execute_action(action_id)
 					else:
 						print("[GODOT] Failed to parse JSON: ", line)
 				
@@ -65,3 +66,15 @@ func send_mock_state():
 		# Convert dictionary to JSON string and add a newline
 		var json_string = JSON.stringify(state) + "\n"
 		tcp_client.put_data(json_string.to_utf8_buffer())
+
+func execute_action(action_id: int):
+	# Map the 0-11 action IDs to names based on our decisions.md
+	var action_names = {
+		0: "Grind Beans", 1: "Tamp", 2: "Pull Shot", 3: "Boil Water",
+		4: "Add Coffee", 5: "Steam Milk", 6: "Add Ingredient",
+		7: "Pour", 8: "Serve", 9: "Wait", 10: "Wash Dishes", 11: "Take Out Trash"
+	}
+	
+	var action_name = action_names.get(action_id, "Unknown Action")
+	print("[GODOT AGENT] Executing: ", action_name)
+	# Later, this is where we will trigger the Agent's animation!

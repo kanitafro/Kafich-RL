@@ -1,8 +1,15 @@
 [gd_scene format=3 uid="uid://ckpc6f2q52n3s"]
 
 [ext_resource type="MeshLibrary" uid="uid://be4kg11bu1cil" path="res://assets/meshlibraries/cafe_meshlibrary1.tres" id="1_nhayl"]
-[ext_resource type="PackedScene" uid="uid://epg4hrdffbv2" path="res://scenes/Player.tscn" id="2_5ge08"]
+[ext_resource type="PackedScene" uid="uid://bi1g3r5tw25h3" path="res://scenes/Player.tscn" id="2_5ge08"]
+[ext_resource type="PackedScene" uid="uid://bwao8j34stxn6" path="res://scenes/Agent.tscn" id="3_fynku"]
 [ext_resource type="Script" uid="uid://bxsf11o7ae014" path="res://scripts/bridge.gd" id="3_wn252"]
+[ext_resource type="Script" uid="uid://diu6q8pbwtfq2" path="res://scenes/feedback_ui.gd" id="4_wwrxh"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wn252"]
+albedo_color = Color(0.5494824, 0.48065352, 0.49545366, 1)
+metallic = 0.1
+metallic_specular = 0.22
 
 [node name="Cafe" type="Node3D" unique_id=1954551391]
 
@@ -24,15 +31,61 @@ data = {
 }
 metadata/_editor_floor_ = Vector3(0, 0, 0)
 
-[node name="Player" parent="." unique_id=2031545123 node_paths=PackedStringArray("camera") instance=ExtResource("2_5ge08")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.866, 0)
-camera = NodePath("../Camera3D")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=365456712]
 transform = Transform3D(0.2409374, -0.23425671, 0.94184554, -0.023675164, 0.96872646, 0.24699901, -0.97025186, -0.08180965, 0.22785635, -8.931881, 14.24882, 3.7058504)
 light_energy = 0.97
 light_indirect_energy = 1.19
 light_volumetric_fog_energy = 0.0
 
+[node name="Player" parent="." unique_id=2031545123 node_paths=PackedStringArray("camera") instance=ExtResource("2_5ge08")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+camera = NodePath("../Camera3D")
+
+[node name="Agent" parent="." unique_id=434152210 instance=ExtResource("3_fynku")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8472395, -3.6771717)
+
 [node name="Bridge" type="Node" parent="." unique_id=1848043479]
 script = ExtResource("3_wn252")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=368430437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.5, -2.5)
+use_collision = true
+size = Vector3(4, 1, 1)
+material = SubResource("StandardMaterial3D_wn252")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1058922518]
+
+[node name="FeedbackUI" type="Control" parent="CanvasLayer" unique_id=2043113157]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("4_wwrxh")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/FeedbackUI" unique_id=488901381]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PraiseBtn" type="Button" parent="CanvasLayer/FeedbackUI/HBoxContainer" unique_id=1713944291]
+layout_mode = 2
+text = "You're awesome, keep it up!"
+
+[node name="CriticizeBtn" type="Button" parent="CanvasLayer/FeedbackUI/HBoxContainer" unique_id=1048703083]
+layout_mode = 2
+text = "You can do much better, try harder!"
+
+[node name="IgnoreBtn" type="Button" parent="CanvasLayer/FeedbackUI/HBoxContainer" unique_id=273693044]
+layout_mode = 2
+text = "I don't have anything to say."

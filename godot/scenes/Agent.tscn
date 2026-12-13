@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bwao8j34stxn6"]
+
+[ext_resource type="Script" uid="uid://ctqui2o36epkw" path="res://scripts/player.gd" id="1_v6fml"]
+[ext_resource type="CylinderMesh" uid="uid://cp1ejiswulf5n" path="res://assets/meshes/character_cylinder_color.tres" id="2_7e1ma"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mdl7e"]
+height = 1.7155762
+
+[node name="Player" type="CharacterBody3D" unique_id=2031545123]
+script = ExtResource("1_v6fml")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=641956424]
+mesh = ExtResource("2_7e1ma")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=37568599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0040283203, 0)
+shape = SubResource("CylinderShape3D_mdl7e")
+debug_color = Color(0.41720894, 0.5030545, 0.8825714, 0.41960785)

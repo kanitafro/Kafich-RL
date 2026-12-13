@@ -1,0 +1,10 @@
+[gd_resource type="CylinderMesh" format=3 uid="uid://j6n8o0qmax8b"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gncux"]
+albedo_color = Color(0, 0.7374306, 0.74060464, 1)
+
+[resource]
+material = SubResource("StandardMaterial3D_gncux")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 1.4

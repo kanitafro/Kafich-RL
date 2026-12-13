@@ -1,16 +1,16 @@
-[gd_scene format=3 uid="uid://epg4hrdffbv2"]
+[gd_scene format=3 uid="uid://bi1g3r5tw25h3"]
 
-[ext_resource type="Script" uid="uid://ctqui2o36epkw" path="res://scripts/player.gd" id="1_v6fml"]
-[ext_resource type="CylinderMesh" uid="uid://6dt1rk8at4yb" path="res://assets/meshes/character_cylinder.tres" id="2_3li8b"]
+[ext_resource type="Script" uid="uid://ctqui2o36epkw" path="res://scripts/player.gd" id="1_7e1ma"]
+[ext_resource type="CylinderMesh" uid="uid://6dt1rk8at4yb" path="res://assets/meshes/character_cylinder.tres" id="2_u0ubg"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_mdl7e"]
 height = 1.7155762
 
 [node name="Player" type="CharacterBody3D" unique_id=2031545123]
-script = ExtResource("1_v6fml")
+script = ExtResource("1_7e1ma")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=641956424]
-mesh = ExtResource("2_3li8b")
+mesh = ExtResource("2_u0ubg")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=37568599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0040283203, 0)
