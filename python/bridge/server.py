@@ -1,4 +1,6 @@
 import socket
+import random
+import json
 
 # The Server configuration
 HOST = '127.0.0.1'  # Localhost (your own computer)
@@ -17,6 +19,9 @@ def start_server():
     # 4. Start listening for connections
     server_socket.listen(1)
     print(f"[SERVER] Listening on {HOST}:{PORT}... Waiting for Godot to connect.")
+        
+    # Use a buffer to handle partial reads from the TCP stream
+    buffer = ""
 
     while True:
         # 5. Wait for a client (Godot) to connect
@@ -32,9 +37,25 @@ def start_server():
                     print("[SERVER] Godot disconnected.")
                     break
                 
-                # Decode the bytes into a string and print it
-                message = data.decode('utf-8')
-                print(f"[SERVER] Received from Godot: {message}")
+                buffer += data.decode('utf-8')
+                
+                # Process every complete message (ending in newline)
+                while "\n" in buffer:
+                    line, buffer = buffer.split("\n", 1)
+                    if not line.strip():
+                        continue
+                        
+                    # Parse the incoming JSON state
+                    state = json.loads(line)
+                    print(f"[SERVER] Received State: {state}")
+                    
+                    # Simulate an RL agent making a decision (Random Action 0-9)
+                    action = random.randint(0, 9)
+                    
+                    # Send the action back as JSON
+                    reply = {"action": action}
+                    client_socket.sendall((json.dumps(reply) + "\n").encode('utf-8'))
+                    print(f"[SERVER] Sent Action: {action}")
                 
         except ConnectionResetError:
             print("[SERVER] Godot abruptly closed the connection.")
