@@ -1,7 +1,14 @@
 # Project tasks
 
-[Phase 1](#phase-1-initializing-the-project-due-27122026)  |
-[Phase 2](#phase-2-finishing-the-course-experiment-due-1012027)  | 
+[Phase 1](#phase-1-initializing-the-project-due-27122026) 
+* [Week 1](#step-0--repository--environment--day)
+* [Week 2](#step-3--cafe-mechanics-without-rl-week-2)
+* [Week 3](#step-4--gymnasium-wrapper-week-3)
+
+[Phase 2](#phase-2-finishing-the-course-experiment-due-1012027)  
+* [Week 1](#week-1-26122026--112027--wire-feedback--implement-training-scripts)
+* [Week 2](#week-2-212027--1012027--ablation-analysis-writing)
+
 [Phase 3](#phase-3-the-real-game-design-integration-due-cca-mid-feb-2027)
 
 ### Report
@@ -314,7 +321,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 </style>
 | Day    | Duration worked |  Day  | Duration worked |  Day  | Duration worked | 
 | ------ | ----------- | -----| --------- | ----- | ------- | 
-| 26.12. |  cca 5 hrs  | 2.1. |           | 9.1.  |         | 
+| 26.12. |  cca 5.5 hrs  | 2.1. |           | 9.1.  |         | 
 | 27.12. |             | 3.1. |           | 10.1. |         |  
 | 28.12. |             | 4.1. |           |       |         | 
 | 29.12. |             | 5.1. |           |       |         |  
@@ -522,13 +529,23 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 - Commit the fixed env and the regenerated pilot plot.
 
 #### 30.12. — Evaluation script
-- [ ] Implement `python/training/evaluate.py`:
+- [x] Implement `python/training/evaluate.py`:
   - loads a trained model
   - runs 1,000 episodes without exploration
   - computes: avg episode reward, avg step reward, drink success rate, angry-customer rate
-  - saves summary JSON to `figs/eval_{agent}_seed{n}.json`
-- [ ] Test with one pilot model
-- [ ] Commit: `"feat(eval): evaluation script with 1000-episode metrics"`
+  - saves summary JSON to `logs/eval_{agent}_seed{n}.json`
+- [x] Test with one pilot model
+  ```bash
+  python python/training/evaluate.py --model models/agent_a_seed0.zip --agent a --seed 0 --episodes 1000
+
+  python python/training/evaluate.py --model models/agent_b_seed0.zip --agent b --seed 0 --episodes 1000
+  ```
+  * The script ran correctly and the metrics are mathematically and logically valid:
+    * `drink_success_rate + customer_angry_rate = 1.0` for both, `terminated_rate = 1.0`, `truncated_rate = 0.0`, no NaNs.
+    * **Agent A eval** is much **better** than training last-1000 (+2.15 reward, 86.8% success) because `deterministic=True` removes epsilon=0.05 exploration mistakes.
+    * **Agent B eval** (-70.28 reward, 18.9% success) is **worse** than its training last-1000 (-46.41, 36.0%), which is **common** with `deterministic=True` on a short-horizon task when exploration noise occasionally rescues a sequence; also consistent with seed 0 variance in the 50k pilot.
+
+- [x] Commit: `"feat(eval): evaluation script with 1000-episode metrics"` ***(done: 26.12.2026.)***
 
 #### 31.12. — Resting :)
 
