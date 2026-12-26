@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bwao8j34stxn6"]
 
 [ext_resource type="Script" uid="uid://ctqui2o36epkw" path="res://scripts/player.gd" id="1_v6fml"]
-[ext_resource type="CylinderMesh" uid="uid://cp1ejiswulf5n" path="res://assets/meshes/character_cylinder_color.tres" id="2_7e1ma"]
+[ext_resource type="CylinderMesh" uid="uid://0yj5h6y8e51d" path="res://assets/meshes/character_cylinder_color2.tres" id="2_7e1ma"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_mdl7e"]
 height = 1.7155762
