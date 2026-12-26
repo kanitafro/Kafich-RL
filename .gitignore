@@ -5,6 +5,9 @@ venv/
 .venv/
 *.egg-info/
 
+# specific file I keep changing to run small tests
+test.py 
+
 # Godot
 godot/.godot/
 godot/export.cfg

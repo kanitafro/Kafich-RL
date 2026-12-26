@@ -1,5 +1,9 @@
 # Project tasks
 
+- [Phase 1](#phase-1-initializing-the-project-due-27122026)
+- [Phase 2](#phase-2-finishing-the-course-experiment-due-1012027)
+- [Phase 3](#phase-3-the-real-game-design-integration-due-cca-mid-feb-2027)
+
 ### Report
 - [ ] Write the **introduction**
 - [ ] Write the **literature review**
@@ -61,7 +65,7 @@
 | 3.12. | - | 10.12. | -  |  17.12.   | -  |   24.12.   |   | 
 | 4.12. | - | 11.12. | -  |  18.12.   | -  |   25.12.   |   | 
 | 5.12. | - | 12.12. | cca 1 hr  |  19.12.   | -  |   26.12.   | cca 3 hrs  | 
-| 6.12. | - | 13.12. | cca 4.5 hrs  |  20.12.   | -  |   27.12.   |   | 
+| 6.12. | - | 13.12. | cca 4.5 hrs  |  20.12.   | -  |   27.12.   |  PHASE 2 STARTS | 
 
 ### Step 0 — Repository & Environment (½ day)
 
@@ -279,12 +283,180 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 <img src="../figs/random_policy_rewards.png" alt="Random Policy rewards" width="600"> 
 
 
+---
 
 
+## Phase 2: Finishing the Course Experiment (due 10.1.2027.)
 
-## Phase 2: Finishing the Course Experiment (due 22.1.2027.)
 
-- [ ] Report written
+<style>
+  table {
+    border-collapse: collapse;
+  }
+  td:nth-child(1) {
+    font-weight: bold;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    border-right: 2px solid white;
+
+  }
+  td:nth-child(3) {
+    font-weight: bold;
+  }
+  th:nth-child(4),
+  td:nth-child(4) {
+    border-right: 2px solid white; 
+  }
+  td:nth-child(5) {
+    font-weight: bold;
+  }
+</style>
+| Day   | Duration worked |  Day  | Duration worked |  Day  | Duration worked | 
+| ------ | ----------- | -----| --------- | ----- | ------- | 
+| 26.12. | cca 0.5 hrs | 2.1. |           | 9.1.  |         | 
+| 27.12. |             | 3.1. |           | 10.1. |         |  
+| 28.12. |             | 4.1. |           |       |         | 
+| 29.12. |             | 5.1. |           |       |         |  
+| 30.12. |             | 6.1. |           |       |         |  
+| 31.12. |             | 7.1. |           |       |         |    
+| 1.1.   |             | 8.1. |           |       |         |   
+
+
+### Week 1: 26.12.2026 – 1.1.2027 — Wire feedback + implement training scripts
+
+#### 26.12. — Manager feedback + attitude inside KafanaEnv
+- [x] Add `feedback_mode` parameter to `KafanaEnv`:
+  - `"never"` (Agent A: always "none")
+  - `"always"` (Agent B: manager gives praise/criticism based on drink outcome)
+  - `"sparse_10"` (ablation: feedback only 10% of the time)
+- [x] Implement attitude update in env:
+  - praise → +5, criticism → −10, ignored good work → −1
+  - customer angry → −5, customer happy → +2
+- [x] Add attitude to 29-dim observation (already dimension #8, verify normalization 0–1)
+- [x] Add last manager feedback one-hot to observation (already dimensions #9–11, verify)
+  * **Feedback modes work as intended** (`never`, `always`, `sparse_10`).
+  * **Attitude loop works**:
+    * criticism -10, angry customer -5, wait-penalty when attitude < 30.
+    * attitude is correctly normalized into observation (dimension 8).
+  * **Reward math is correct**:
+    * wrong step -4, criticism -15, angry -10, wait penalty -5.
+  * **Episodes under random policy are very short (~4 steps)** because wrong steps decay patience quickly. This is fine for the baseline, and it means DQN will need to learn the first few steps fast — which is exactly where feedback helps most.
+  * **No bug in determinism** — same seed gives same actions and same episode end across modes, which is what you want for fair comparison.
+
+- [x] Commit: `"feat(env): manager feedback modes + attitude update in KafanaEnv"` ***(done: 26.12.2026.)***
+
+
+#### 27.12. — Training scripts for Agent A and Agent B
+- [ ] Create shared training config in `python/configs/hyperparams.yaml`:
+  - DQN, `gamma=0.99`, replay buffer, target network, epsilon decay
+  - total timesteps = 200,000 per seed (adjust after pilot)
+- [ ] Implement `python/training/train_agent_a.py`:
+  - uses `KafanaEnv(feedback_mode="never")`
+  - DQN from Stable-Baselines3
+  - saves model to `models/agent_a_seed{n}.zip`
+  - logs to `logs/agent_a_seed{n}/`
+- [ ] Implement `python/training/train_agent_b.py`:
+  - uses `KafanaEnv(feedback_mode="always")`
+  - same hyperparameters as Agent A
+- [ ] Smoke test 5k steps each, confirm no crash
+- [ ] Commit: `"feat(training): DQN training scripts for Agent A and Agent B"`
+
+#### 28.12. — Pilot runs + debugging
+- [ ] Run 20k-step pilot for A and B
+- [ ] Inspect: reward curve, episode length, termination rate, drink success rate
+- [ ] Fix reward scaling / episode truncation / replay buffer issues if any
+- [ ] Commit: `"fix: pilot runs for Agent A and Agent B stable"`
+
+#### 29.12. — 50k-step pilot comparison
+- [ ] Run 50k steps for A and B with 3 seeds
+- [ ] Verify Agent B learns faster or reaches higher reward than Agent A (sanity hypothesis)
+- [ ] Save pilot plots to `figs/pilot_agent_a_vs_b.png`
+- [ ] Commit: `"chore: 50k-step pilot comparison Agent A vs Agent B"`
+
+#### 30.12. — Evaluation script
+- [ ] Implement `python/training/evaluate.py`:
+  - loads a trained model
+  - runs 1,000 episodes without exploration
+  - computes: avg episode reward, avg step reward, drink success rate, angry-customer rate
+  - saves summary JSON to `figs/eval_{agent}_seed{n}.json`
+- [ ] Test with one pilot model
+- [ ] Commit: `"feat(eval): evaluation script with 1000-episode metrics"`
+
+#### 31.12. — Launch full runs on L40S
+- [ ] `git push` latest code
+- [ ] On server: `git clone`, `python -m venv .venv`, `pip install -r requirements.txt`
+- [ ] Verify `torch.cuda.is_available()` and `nvidia-smi` shows L40S
+- [ ] Launch:
+  - Agent A: 10 seeds × 200k steps
+  - Agent B: 10 seeds × 200k steps
+- [ ] Use parallel envs (e.g., 16) if possible
+- [ ] Commit locally: `"chore: full experiment config for 10 seeds"`
+
+#### 1.1. — Monitor + rest
+- [ ] Check training logs for crashes / NaN / slow convergence
+- [ ] Let runs finish in background
+
+### Week 2: 2.1.2027 – 10.1.2027 — Ablation, analysis, writing
+
+#### 2.1. — Feedback-frequency ablation
+- [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
+- [ ] `"never"` is already Agent A (0% feedback), `"always"` is Agent B (100%)
+- [ ] Commit: `"chore: feedback-frequency ablation runs launched"`
+
+#### 3.1. — Collect results
+- [ ] Pull all runs / logs / summary JSONs back to laptop
+- [ ] Move small result JSONs to `figs/` (logs/ and models/ are gitignored)
+- [ ] Commit: `"results: raw experiment summaries in figs/"`
+
+#### 4.1. — Convergence plots
+- [ ] Generate:
+  - `figs/convergence_agent_a_vs_b.png` (mean ± std across 10 seeds)
+  - `figs/ablation_feedback_freq.png` (100% vs 10% vs 0%)
+  - `figs/drink_accuracy_bar.png`
+  - `figs/angry_customer_rate_bar.png`
+- [ ] Commit: `"results: convergence and ablation plots"`
+
+#### 5.1. — Evaluation runs + metrics table
+- [ ] Run `evaluate.py` for all 10 seeds × Agent A, Agent B, ablation variants
+- [ ] 1,000 test episodes per seed
+- [ ] Build results table (mean ± std):
+  - convergence steps to threshold
+  - final avg reward
+  - drink accuracy %
+  - angry-customer rate
+- [ ] Save table to `figs/results_table.md` and JSON
+- [ ] Commit: `"results: evaluation table 10 seeds × 1000 episodes"`
+
+#### 6.1. — Write Results + Discussion + Conclusion
+- [ ] Update `docs/private/report.md`:
+  - Results: Agent A vs B, ablation, metrics table
+  - Discussion: does feedback help? is sparse feedback enough? negativity bias effects
+  - Conclusion: answer the one-sentence project question
+- [ ] Commit: `"docs: results, discussion, conclusion"`
+
+#### 7.1. — Write Introduction + Literature Review + Abstract
+- [ ] Introduction: problem, motivation, RLHF framing
+- [ ] Literature Review: expand bullet points into paragraphs using the recent papers
+- [ ] Abstract: 150–250 words
+- [ ] Commit: `"docs: introduction, literature review, abstract"`
+
+#### 8.1. — Full report review
+- [ ] Check all numbers match `figs/` JSONs
+- [ ] Check all citations exist and are accurate
+- [ ] Read report end-to-end for consistency
+- [ ] Commit: `"docs: final report review"`
+
+#### 9.1. — Freeze Kafich-RL
+- [ ] Final commit: `"final: course experiment complete"`
+- [ ] Tag: `git tag -a v1.0-course-submission -m "Final course prototype"`
+- [ ] Push tag: `git push origin v1.0-course-submission`
+- [ ] Verify `Kafich-game` has latest `real_game.md` (sync if needed)
+- [ ] Do NOT touch `Kafich-RL` Godot files after this point
+
+#### 10.1. — Buffer / submission
+- [ ] Submit report + code
+- [ ] Prepare backup demo recording if not already done
 
 ## Phase 3: The real game design integration (due cca mid Feb 2027)
 

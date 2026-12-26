@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://bpt5qdoik33p8"]
+
+[ext_resource type="Script" uid="uid://diu6q8pbwtfq2" path="res://scripts/feedback_ui.gd" id="1_pufun"]
+[ext_resource type="Script" uid="uid://bpbnxuxcm6wjs" path="res://scripts/drink_ui.gd" id="2_lteun"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=456499667]
+
+[node name="FeedbackUI" type="Control" parent="." unique_id=506616672]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("1_pufun")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="FeedbackUI" unique_id=1208857819]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PraiseBtn" type="Button" parent="FeedbackUI/HBoxContainer" unique_id=2010534783]
+layout_mode = 2
+text = "You're awesome, keep it up!"
+
+[node name="IgnoreBtn" type="Button" parent="FeedbackUI/HBoxContainer" unique_id=1008499348]
+layout_mode = 2
+text = "I don't have anything to say."
+
+[node name="CriticizeBtn" type="Button" parent="FeedbackUI/HBoxContainer" unique_id=443298149]
+layout_mode = 2
+text = "You can do much better, try harder!"
+
+[node name="DrinkUI" type="PanelContainer" parent="." unique_id=1520465164 node_paths=PackedStringArray("game_manager")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 40.0
+grow_horizontal = 0
+script = ExtResource("2_lteun")
+game_manager = NodePath("")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DrinkUI" unique_id=1224665974]
+layout_mode = 2
+
+[node name="ProgressLabel" type="Label" parent="DrinkUI/VBoxContainer" unique_id=40156200]
+layout_mode = 2
+text = "Step: 0/3"
+
+[node name="BoilWaterBtn" type="Button" parent="DrinkUI/VBoxContainer" unique_id=1035691602]
+layout_mode = 2
+text = "Boil Water"
+
+[node name="AddCoffeeBtn" type="Button" parent="DrinkUI/VBoxContainer" unique_id=1640859452]
+layout_mode = 2
+text = "Add Coffee"
+
+[node name="PourBtn" type="Button" parent="DrinkUI/VBoxContainer" unique_id=1956714102]
+layout_mode = 2
+text = "Pour"
+
+[node name="ServeBtn" type="Button" parent="DrinkUI/VBoxContainer" unique_id=1037698488]
+layout_mode = 2
+text = "Serve"
+
+[node name="ResetBtn" type="Button" parent="DrinkUI/VBoxContainer" unique_id=1580588493]
+layout_mode = 2
+text = "Reset"
