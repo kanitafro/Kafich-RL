@@ -381,10 +381,74 @@ python -m python.training.train_random --minutes 1.0 --seed 42
         ⚠️ Important: Once Smart App Control is turned off, Windows does not allow you to turn it back on without reinstalling Windows. Only do this if you are okay with that (most developers turn it off because it blocks many legitimate ML tools).
 
 #### 28.12. — Pilot runs + debugging
-- [ ] Run 20k-step pilot for A and B
-- [ ] Inspect: reward curve, episode length, termination rate, drink success rate
-- [ ] Fix reward scaling / episode truncation / replay buffer issues if any
-- [ ] Commit: `"fix: pilot runs for Agent A and Agent B stable"`
+- [x] Run 20k-step pilot for A and B
+- [x] Inspect: reward curve, episode length, termination rate, drink success rate
+- [x] Fix reward scaling / episode truncation / replay buffer issues if any
+  * **Setup**:
+    * Mode: headless mock environment (use_godot=False).
+    * Budget: 20,000 timesteps per agent, seed 0.
+    * Agents: Agent A (feedback_mode="never") vs Agent B (feedback_mode="always").
+    * Adjustments tested: increased mock patience (initial 0.8–1.0, decay 0.01, wrong-step penalty 0.05) so episodes last long enough to learn multi-step recipes; learning_starts=200, exploration_fraction=0.15.
+    * Fixed plotting issue: removed local python/utils/logging.py which was shadowing Python's standard logging module and breaking matplotlib/PIL.
+
+  * **Environment sanity check (manual Cappuccino test)**:
+    * Recipe: grind_beans -> tamp -> pull_shot -> steam_milk -> add_ingredient -> pour -> serve.
+    * Steps 1–6 each returned reward +17.0 (+2 correct step, +15 praise).
+    * Final serve returned +27.0 (+2 step, +5 correct drink, +15 praise, +5 loyalty bonus because attitude rose above 70) and drink_success=True.
+    * Confirms reward math, termination, feedback, and attitude logic work as intended.
+
+  * **Results (20k steps, seed 0):**
+    ```bash
+    File: logs/agent_a_seed0/monitor.csv
+      episodes: 1117
+      avg reward   (first 1000): -62.943
+      avg reward   (last  1000): -62.198
+      avg length   (first 1000): 17.86
+      avg length   (last  1000): 18.00
+      drink_success (first 1000): 2.10%
+      drink_success (last  1000): 2.60%
+      customer_angry (first 1000): 97.90%
+      customer_angry (last  1000): 97.40%
+    ```
+    ```bash
+    File: logs/agent_b_seed0/monitor.csv
+      episodes: 1194
+      avg reward   (first 1000): -275.059
+      avg reward   (last  1000): -272.378
+      avg length   (first 1000): 16.69
+      avg length   (last  1000): 16.79
+      drink_success (first 1000): 0.40%
+      drink_success (last  1000): 0.10%
+      customer_angry (first 1000): 99.60%
+      customer_angry (last  1000): 99.90%
+    ```
+    | Metric | Agent A (first 1000) | Agent A (last 1000) | Agent B (first 1000) | Agent B (last 1000) |
+    |---|---:|---:|---:|---:|
+    | Episodes total | 1117 | 1117 | 1194 | 1194 |
+    | Avg episode reward | -62.943 | -62.198 | -275.059 | -272.378 |
+    | Avg episode length | 17.86 | 18.00 | 16.69 | 16.79 |
+    | Drink success rate | 2.10% | 2.60% | 0.40% | 0.10% |
+    | Customer angry rate | 97.90% | 97.40% | 99.60% | 99.90% |
+
+  * **Plot:**
+    - Saved to `figs/pilot_agent_a_vs_b.png` via `utils/plot_pilot.py`.
+    - Agent A (blue) sits around `-65` to `-55` with a gentle upward trend.
+    - Agent B (orange) sits much lower around `-275` to `-260` with a very slight upward trend
+
+    <img src="../figs/pilot_agent_a_vs_b.png" alt="Plot pilot 20k" width="500">
+
+  * **Interpretation / findings:**
+    - Patience change worked: episodes now last ~17–18 steps instead of ~5, and drink success is no longer 0% for Agent A (reached 2.6%).
+    - Agent A learns slowly and slightly at 20k steps: reward improved by +0.745, success +0.50 percentage points. This is expected because 20k steps is small for a 12-action, 4–7-step sequential task.
+    - Agent B's reward is much more negative (-275 vs -62) and success is lower. Cause: manager feedback is currently applied on every single step instead of per order. A wrong step costs `-4 - 15 = -19`, and an episode with ~17 mostly wrong steps accumulates around `-275`. Attitude also crashes to 0 quickly because each wrong step gives `-10` attitude, triggering the low-attitude `wait` penalty (`-5`).
+    - This does not match the intended RLHF design from the proposal/decisions, where the manager gives one praise/criticism per completed order, not per micro-step.
+
+  * **Debugging action for next run:**
+    - Move manager feedback in `KafanaEnv._mock_step()` to episode/order termination (per-order praise on happy customer, per-order criticism on angry customer, with `sparse_10` 10% sampling, and ignored good work `-1` attitude only when no feedback is given).
+    - After this change, Agent B should no longer accumulate `-19` per wrong step during preparation, and both agents should be compared on the same per-order feedback basis before the 50k × 3 seeds pilot (29.12).
+
+- [x] Commit: `"fix: 20k pilot runs for Agent A and Agent B stable"`
+
 
 #### 29.12. — 50k-step pilot comparison
 - [ ] Run 50k steps for A and B with 3 seeds
@@ -400,6 +464,9 @@ python -m python.training.train_random --minutes 1.0 --seed 42
   - saves summary JSON to `figs/eval_{agent}_seed{n}.json`
 - [ ] Test with one pilot model
 - [ ] Commit: `"feat(eval): evaluation script with 1000-episode metrics"`
+
+#### 31.12. — Rest :)
+
 
 #### 1.1. — Launch full runs on L40S + Monitor + rest
 - [ ] `git push` latest code

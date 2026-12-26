@@ -8,7 +8,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from stable_baselines3 import DQN
-from stable_baselines3.common.vec_env import DummyVecEnv
+from stable_baselines3.common.vec_env import DummyVecEnv, VecMonitor
 from python.envs.kafana_env import KafanaEnv
 
 
@@ -35,7 +35,15 @@ def main():
     with open(os.path.join(ROOT, "python/configs/hyperparams.yaml"), "r") as f:
         params = yaml.safe_load(f)["dqn"]
 
-    vec_env = DummyVecEnv([make_env(args.seed, "never")])
+    log_dir = f"logs/agent_a_seed{args.seed}" if "a" else f"logs/agent_b_seed{args.seed}"
+    os.makedirs(log_dir, exist_ok=True)
+
+    vec_env = DummyVecEnv([make_env(args.seed, "never")])  # or "always" for B
+    vec_env = VecMonitor(
+        vec_env,
+        filename=os.path.join(log_dir, "monitor.csv"),
+        info_keywords=("drink_success", "customer_angry"),
+    )
     vec_env.seed(args.seed)
 
     model = DQN(
@@ -43,7 +51,7 @@ def main():
         vec_env,
         seed=args.seed,
         device=args.device,
-        tensorboard_log=f"logs/agent_a_seed{args.seed}",
+        tensorboard_log=log_dir,
         **params,
     )
 

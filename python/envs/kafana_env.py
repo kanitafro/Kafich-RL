@@ -228,7 +228,7 @@ class KafanaEnv(gym.Env):
         self._mock_drink = str(self.np_random.choice(DRINKS))
         self._mock_recipe = self.recipes[self._mock_drink]
         self._mock_index = 0
-        self._mock_patience = float(self.np_random.uniform(0.6, 1.0))
+        self._mock_patience = float(self.np_random.uniform(0.8, 1.0))
         self._mock_politeness = str(self.np_random.choice(POLITENESS_TYPES))
         self._mock_moody = float(self.np_random.choice([0.0, 1.0]))
         self._mock_is_regular = float(self.np_random.choice([0.0, 1.0]))
@@ -277,7 +277,7 @@ class KafanaEnv(gym.Env):
                     customer_happy = True
             else:
                 reward -= 4.0
-                self._mock_patience -= 0.15
+                self._mock_patience -= 0.05 
         else:
             # already done, shouldn't happen normally
             terminated = True
@@ -330,7 +330,7 @@ class KafanaEnv(gym.Env):
             reward -= 5.0
 
         # --- time / patience decay ---
-        self._mock_patience = max(0.0, self._mock_patience - 0.05)
+        self._mock_patience = max(0.0, self._mock_patience - 0.01)  # was 0.05
         self._mock_time = min(1.0, self._mock_time + 0.02)
 
         if self._mock_patience <= 0.0 and not terminated:
@@ -349,5 +349,7 @@ class KafanaEnv(gym.Env):
             "drink": self._mock_drink,
             "feedback": self._mock_feedback,
             "attitude": self._mock_attitude,
+            "drink_success": customer_happy,
+            "customer_angry": customer_angry,
         }
         return obs, float(reward), bool(terminated), bool(truncated), info
