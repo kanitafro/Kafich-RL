@@ -171,10 +171,10 @@ Customer NPCs:
 
 - [x] Write `python/envs/kafana_env.py` with reset(), step(), observation_space, action_space
 - [x] Define state as the 29-dimensional vector from the README
-- [ ] Define action as the 12 discrete primitives
-- [ ] Wire the bridge so the env sends state → receives action
-- [ ] Test with `gymnasium.utils.env_checker.check_env()`
-- [ ] Commit: `"feat(python): Gymnasium wrapper passing env_checker"`
+- [x] Define action as the 12 discrete primitives
+- [x] Wire the bridge so the env sends state → receives action
+- [x] Test with `gymnasium.utils.env_checker.check_env()`
+- [x] Commit: `"feat(python): Gymnasium wrapper passing env_checker"`
 
 ### Step 5 — Sanity Check (Week 3, End)
 - [ ] Run a random policy for 1 hour
