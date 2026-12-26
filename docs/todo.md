@@ -1,5 +1,13 @@
 # Project tasks
 
+### Report
+- [ ] Write the **introduction**
+- [ ] Write the **literature review**
+- [ ] Write the **experimental setup**
+- [ ] Write the **results**
+- [ ] Write the **discussion** and **conclusion**
+- [ ] Write **abstract**
+
 ### Always sync in both repos
 - [ ] docs/real_game.md
 - [ ] The repo structure in README.md after each commit
@@ -8,11 +16,12 @@
 - [ ] Consider comparing DQN with Q-learning or SARSA (for course experiment)
 - [ ] Add extra agent actions (taking out trash, washing dishes, closing out the cafe, wiping tables) 
 
-## Phase 1: Initializing the project (due 20.12.2026.)
+## Phase 1: Initializing the project (due 27.12.2026.)
 
 **Week 1**: 30.11.-6.12.  
 **Week 2**: 7.12.-13.12.  
-**Week 3**: 14.12.-20.12. 
+**Week 3**: 14.12.-20.12.   
+**Week 4**: 21.12.-27.12. (extra week)
 
 <style>
   table {
@@ -36,16 +45,23 @@
   td:nth-child(5) {
     font-weight: bold;
   }
+  th:nth-child(6),
+  td:nth-child(6) {
+    border-right: 2px solid white; 
+  }
+  td:nth-child(7) {
+    font-weight: bold;
+  }
 </style>
-| Day   | Duration worked |  Day  | Duration worked |  Day  | Duration worked |
-| ----- | ------ | ----- | ------ | ----- | ------ |
-| 30.11. | cca 4 hrs | 7.12.  | -  |  14.12.   |   | 
-| 1.12. | cca 2 hrs | 8.12.  | -  |  15.12.   |   | 
-| 2.12. | cca 3.5 hrs | 9.12. | -  |  16.12.   |   | 
-| 3.12. | - | 10.12. | -  |  17.12.   |   | 
-| 4.12. | - | 11.12. | -  |  18.12.   |   | 
-| 5.12. | - | 12.12. | cca 1 hr  |  19.12.   |   | 
-| 6.12. | - | 13.12. | cca 4.5 hrs  |  20.12.   |   | 
+| Day   | Duration worked |  Day  | Duration worked |  Day  | Duration worked |   Day  | Duration worked |
+| ----- | ------ | ----- | ------ | ----- | ------ |  ----- | ------ |
+| 30.11. | cca 4 hrs | 7.12.  | -  |  14.12.   |  cca 0.5 hrs |   21.12.   |   | 
+| 1.12. | cca 2 hrs | 8.12.  | -  |  15.12.   |  cca 0.5 hrs |   22.12.   |   | 
+| 2.12. | cca 3.5 hrs | 9.12. | -  |  16.12.   | -  |   23.12.   |   | 
+| 3.12. | - | 10.12. | -  |  17.12.   | -  |   24.12.   |   | 
+| 4.12. | - | 11.12. | -  |  18.12.   | -  |   25.12.   |   | 
+| 5.12. | - | 12.12. | cca 1 hr  |  19.12.   | -  |   26.12.   | cca 3 hrs  | 
+| 6.12. | - | 13.12. | cca 4.5 hrs  |  20.12.   | -  |   27.12.   |   | 
 
 ### Step 0 — Repository & Environment (½ day)
 
@@ -156,38 +172,115 @@ Do this before Week 4. The Godot ↔ Python bridge is your highest-risk item. Pr
 
 Customer NPCs:
 - [x] `Customer.tscn` spawns at the door, walks to a seat
-  - Note: Customer queue uses 4 slots in front of the counter (`counter_front` Vector3 in `spawner.gd`).
+  - Note: Customer **queue uses 4 slots in front of the counter** (`counter_front` Vector3 in `spawner.gd`).
 - [x] `OrderBubble.tscn` shows the ordered drink
   - Implemented as a `Label3D` child inside `Customer.tscn` rather than a separate `OrderBubble.tscn`. Billboard = Enabled.
-- [x] `FeedbackPanel.tscn` with 3 buttons: Praise / Criticize / Ignore
+- [x] `FeedbackPanel.tscn` with 3 buttons: **Praise** / **Criticize** / **Ignore**
   - Note: Embedded inside `Cafe.tscn` under `CanvasLayer/FeedbackUI` rather than a separate `FeedbackPanel.tscn`. Connected in `feedback_ui.gd`; currently prints reward signals to console (will wire to GameManager/bridge in RL step).
 - [x] Manual drink-making buttons (no RL — you click the 4 steps yourself)
-  - Note: `DrinkUI` PanelContainer under CanvasLayer; manual recipe is Boil Water → Add Coffee → Pour → Serve via `GameManager.attempt_action()` and `serve_drink()`.
+  - Note: `DrinkUI` **PanelContainer** under **CanvasLayer**; manual recipe is **Boil Water → Add Coffee → Pour → Serve** via `GameManager.attempt_action()` and `serve_drink()`.
 - [x] Serve button → customer leaves happy/sad
   - `CustomerSpawner` listens to `GameManager.drink_served`, pops the oldest waiting customer, calls `react_to_service(success)`, which walks them to exit and `queue_free()`s after 3.5s.
-- [x] Commit: `"feat(godot): playable cafe loop without RL (safety net)"`
+- [x] Commit: `"feat(godot): playable cafe loop without RL (safety net)"` ***(done: 26.12.2026.)***
 
 ### Step 4 — Gymnasium Wrapper (Week 3)
 
-- [x] Write `python/envs/kafana_env.py` with reset(), step(), observation_space, action_space
-- [x] Define state as the 29-dimensional vector from the README
-- [x] Define action as the 12 discrete primitives
+- [x] Write `python/envs/kafana_env.py` with **reset()**, **step()**, **observation_space**, **action_space**
+- [x] Define state as the **29-dimensional vector** from the README
+- [x] Define action as the **12 discrete primitives**
 - [x] Wire the bridge so the env sends state → receives action
 - [x] Test with `gymnasium.utils.env_checker.check_env()`
-- [x] Commit: `"feat(python): Gymnasium wrapper passing env_checker"`
+- [x] Commit: `"feat(python): Gymnasium wrapper passing env_checker"` ***(done: 26.12.2026.)***
 
 ### Step 5 — Sanity Check (Week 3, End)
-- [ ] Run a random policy for 1 hour
+- [x] Run a random policy for 1 hour
 
     ```bash
     python python/training/train_random.py
     ```
 
-- [ ] Confirm: the bridge does not crash, episodes terminate cleanly, rewards accumulate
-- [ ] Commit: `"chore: random-policy sanity check passing"`
+- [x] Confirm: the bridge does not crash, episodes terminate cleanly, rewards accumulate
+- [x] Commit: `"chore: random-policy sanity check passing"` ***(done: 26.12.2026.)***
 
-### Report
-- [ ] Write introduction and literature review
+#### **TEST RUN (1 minute)**
+
+```bash
+python -m python.training.train_random --minutes 1.0 --seed 42
+
+[RANDOM] t=   5.0s | episodes=10655 | steps=51137 | avg_step_reward=-4.418 | avg_ep_reward=-21.025 | last_obs_shape=(29,)
+[RANDOM] t=  10.0s | episodes=21108 | steps=101345 | avg_step_reward=-4.411 | avg_ep_reward=-21.192 | last_obs_shape=(29,)
+[RANDOM] t=  15.0s | episodes=29623 | steps=142158 | avg_step_reward=-4.412 | avg_ep_reward=-21.248 | last_obs_shape=(29,)
+[RANDOM] t=  20.0s | episodes=39505 | steps=189402 | avg_step_reward=-4.420 | avg_ep_reward=-21.162 | last_obs_shape=(29,)
+[RANDOM] t=  25.0s | episodes=50190 | steps=240650 | avg_step_reward=-4.420 | avg_ep_reward=-21.282 | last_obs_shape=(29,)
+[RANDOM] t=  30.0s | episodes=60887 | steps=291836 | avg_step_reward=-4.423 | avg_ep_reward=-21.272 | last_obs_shape=(29,)
+[RANDOM] t=  35.0s | episodes=71566 | steps=343225 | avg_step_reward=-4.417 | avg_ep_reward=-21.297 | last_obs_shape=(29,)
+[RANDOM] t=  40.0s | episodes=82148 | steps=394053 | avg_step_reward=-4.416 | avg_ep_reward=-21.041 | last_obs_shape=(29,)
+[RANDOM] t=  45.0s | episodes=92896 | steps=445681 | avg_step_reward=-4.414 | avg_ep_reward=-21.231 | last_obs_shape=(29,)
+[RANDOM] t=  50.0s | episodes=103584 | steps=497133 | avg_step_reward=-4.412 | avg_ep_reward=-21.171 | last_obs_shape=(29,)
+[RANDOM] t=  55.0s | episodes=114292 | steps=548536 | avg_step_reward=-4.413 | avg_ep_reward=-21.152 | last_obs_shape=(29,)
+
+[RANDOM] Done.
+{
+  "use_godot": false,
+  "duration_sec_target": 60.0,
+  "duration_sec_actual": 60.00050497055054,
+  "episodes_done": 124885,
+  "steps_done": 599283,
+  "terminated_count": 124885,
+  "truncated_count": 0,
+  "total_reward": -2645537.0,
+  "avg_step_reward": -4.414503665213263,
+  "avg_episode_reward": -21.160212201591513,
+  "min_episode_reward": -25.0,
+  "max_episode_reward": 42.0,
+  "final_info_keys": [
+    "action_name",
+    "mock_index",
+    "drink"
+  ]
+}
+[RANDOM] Summary saved to logs\random_policy_summary.json
+[RANDOM] Timeseries saved to logs/random_policy_timeseries.json and logs/random_policy_timeseries.jsonl
+[RANDOM] Plot saved to figs\random_policy_rewards.png
+```
+
+#### **60 MIN BASELINE RUN**
+
+- **Run type:** Experiment 1 baseline — random action policy in headless mock mode (`use_godot=false`).
+- **Seed:** Not fixed for this run; random sampling used for baseline exploration.
+- **Wall-clock duration:** 3,600.0 seconds (60 minutes)
+- **Total episodes completed:** 7,462,303.
+- **Total environment steps:** 35,798,347.
+- **Average steps per episode:** ≈ 4.80 (35,798,347 / 7,462,303).
+- **Episode terminations:**
+  - `terminated_count`: 7,462,303 (100% of episodes ended by environment logic).
+  - `truncated_count`: 0 (no step-limit or external truncation failures).
+- **Rewards:**
+  - Total cumulative reward: `-158,080,261.0`.
+  - Average step reward: `-4.4159`.
+  - Average episode reward: `-21.1873`.
+  - Minimum episode reward: `-25.0`.
+  - Maximum episode reward: `+52.0`.
+- **Numerical stability:**
+  - No non-finite observations or rewards raised exceptions.
+  - All 29-dimensional observations remained within expected bounds.
+- **Throughput:**
+  - ≈ 2,072 episodes per second and ≈ 9,944 steps per second in mock mode.
+- **Plot (`figs/random_policy_rewards.png`):**
+  - Most episodes cluster between `-25` and `-10`.
+  - Occasional spikes reach `0` to `+52` when random actions happen to match part or all of a short recipe by chance.
+  - Average is clearly negative (`-21.19`), confirming random behavior fails as expected.
+- **Sanity-check conclusion:**
+  - Environment loop is stable over a 1-hour continuous run.
+  - Episodes terminate cleanly.
+  - Rewards accumulate and stay finite.
+  - Baseline establishes a clear negative performance floor for DQN Agents A and B to improve upon.
+ 
+<img src="../figs/random_policy_rewards.png" alt="Random Policy rewards" width="600"> 
+
+
+
+
 
 ## Phase 2: Finishing the Course Experiment (due 22.1.2027.)
 
