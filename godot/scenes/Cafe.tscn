@@ -118,7 +118,7 @@ layout_mode = 2
 
 [node name="ProgressLabel" type="Label" parent="CanvasLayer/DrinkUI/VBoxContainer" unique_id=1116305620]
 layout_mode = 2
-text = "Step: 0/4"
+text = "Step: 0/3"
 
 [node name="BoilWaterBtn" type="Button" parent="CanvasLayer/DrinkUI/VBoxContainer" unique_id=1739447797]
 layout_mode = 2

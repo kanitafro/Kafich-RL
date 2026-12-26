@@ -155,19 +155,22 @@ Do this before Week 4. The Godot ↔ Python bridge is your highest-risk item. Pr
 - [x] Commit: **`"feat(godot): added Agent, Counter, Feedback UI, and connected bridge actions"`** ***(done: 13.12.2026.)***
 
 Customer NPCs:
-- [ ] `Customer.tscn` spawns at the door, walks to a seat
-- [ ] `OrderBubble.tscn` shows the ordered drink
-- [ ] `FeedbackPanel.tscn` with three buttons: Praise / Criticize / Ignore
-- [ ] Manual drink-making buttons (no RL — you click the 4 steps yourself)
-- [ ] Serve button → customer leaves happy/sad
-- [ ] Commit: `"feat(godot): playable cafe loop without RL (safety net)"`
-
-This is your safety net. If RL fails later, you still have a game demo.
+- [x] `Customer.tscn` spawns at the door, walks to a seat
+  - Note: Customer queue uses 4 slots in front of the counter (`counter_front` Vector3 in `spawner.gd`).
+- [x] `OrderBubble.tscn` shows the ordered drink
+  - Implemented as a `Label3D` child inside `Customer.tscn` rather than a separate `OrderBubble.tscn`. Billboard = Enabled.
+- [x] `FeedbackPanel.tscn` with 3 buttons: Praise / Criticize / Ignore
+  - Note: Embedded inside `Cafe.tscn` under `CanvasLayer/FeedbackUI` rather than a separate `FeedbackPanel.tscn`. Connected in `feedback_ui.gd`; currently prints reward signals to console (will wire to GameManager/bridge in RL step).
+- [x] Manual drink-making buttons (no RL — you click the 4 steps yourself)
+  - Note: `DrinkUI` PanelContainer under CanvasLayer; manual recipe is Boil Water → Add Coffee → Pour → Serve via `GameManager.attempt_action()` and `serve_drink()`.
+- [x] Serve button → customer leaves happy/sad
+  - `CustomerSpawner` listens to `GameManager.drink_served`, pops the oldest waiting customer, calls `react_to_service(success)`, which walks them to exit and `queue_free()`s after 3.5s.
+- [x] Commit: `"feat(godot): playable cafe loop without RL (safety net)"`
 
 ### Step 4 — Gymnasium Wrapper (Week 3)
 
-- [ ] Write `python/envs/kafana_env.py` with reset(), step(), observation_space, action_space
-- [ ] Define state as the 29-dimensional vector from the README
+- [x] Write `python/envs/kafana_env.py` with reset(), step(), observation_space, action_space
+- [x] Define state as the 29-dimensional vector from the README
 - [ ] Define action as the 12 discrete primitives
 - [ ] Wire the bridge so the env sends state → receives action
 - [ ] Test with `gymnasium.utils.env_checker.check_env()`
