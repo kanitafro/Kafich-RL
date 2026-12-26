@@ -21,7 +21,8 @@ Thumbs.db
 # -----------------------------------------------------------------
 # Models & logs (too large / regenerable)
 models/
-logs/
+logs/*
+!logs/random_policy_summary.json
 data/
 runs/
 *.zip

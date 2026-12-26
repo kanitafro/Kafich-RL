@@ -1,0 +1,19 @@
+{
+  "use_godot": false,
+  "duration_sec_target": 3600.0,
+  "duration_sec_actual": 3600.0005939006805,
+  "episodes_done": 7462303,
+  "steps_done": 35798347,
+  "terminated_count": 7462303,
+  "truncated_count": 0,
+  "total_reward": -158080261.0,
+  "avg_step_reward": -4.415853642627689,
+  "avg_episode_reward": -21.187260168841135,
+  "min_episode_reward": -25.0,
+  "max_episode_reward": 52.0,
+  "final_info_keys": [
+    "action_name",
+    "mock_index",
+    "drink"
+  ]
+}
