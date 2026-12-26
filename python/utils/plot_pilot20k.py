@@ -64,7 +64,7 @@ def main():
     ax.legend()
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
-    out = "figs/pilot_agent_a_vs_b.png"
+    out = "figs/pilot_agent_a_vs_b_20k.png"
     plt.savefig(out, dpi=150)
     plt.close()
     print("Saved", out)

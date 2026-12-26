@@ -262,13 +262,11 @@ class KafanaEnv(gym.Env):
         truncated = False
         customer_happy = False
         customer_angry = False
-        action_correct = False
 
-        # --- recipe step ---
+        # --- recipe step (automatic rewards only) ---
         if self._mock_index < len(self._mock_recipe):
             expected = self._mock_recipe[self._mock_index]
             if action_name == expected:
-                action_correct = True
                 self._mock_index += 1
                 reward += 2.0
                 if self._mock_index >= len(self._mock_recipe):
@@ -277,67 +275,67 @@ class KafanaEnv(gym.Env):
                     customer_happy = True
             else:
                 reward -= 4.0
-                self._mock_patience -= 0.05 
+                self._mock_patience -= 0.05
         else:
-            # already done, shouldn't happen normally
             terminated = True
             customer_happy = True
 
-        # --- manager feedback ---
-        feedback_given = "none"
-        if self.feedback_mode == "never":
-            feedback_given = "none"
-            if action_correct:
-                self._mock_attitude -= 1.0  # ignored good work
-        elif self.feedback_mode == "always":
-            if action_correct:
-                feedback_given = "praise"
-                reward += 15.0
-                self._mock_attitude += 5.0
-            else:
-                feedback_given = "criticism"
-                reward -= 15.0
-                self._mock_attitude -= 10.0
-        else:  # sparse_10
-            if self.np_random.random() < 0.10:
-                if action_correct:
-                    feedback_given = "praise"
-                    reward += 15.0
-                    self._mock_attitude += 5.0
-                else:
-                    feedback_given = "criticism"
-                    reward -= 15.0
-                    self._mock_attitude -= 10.0
-            else:
-                feedback_given = "none"
-                if action_correct:
-                    self._mock_attitude -= 1.0
-
-        self._mock_feedback = feedback_given
-        self._mock_attitude = float(np.clip(self._mock_attitude, 0.0, 100.0))
-
-        # --- customer reaction ---
-        if customer_happy:
-            self._mock_attitude += 2.0
-        if customer_angry:
-            self._mock_attitude -= 5.0
-        self._mock_attitude = float(np.clip(self._mock_attitude, 0.0, 100.0))
-
-        # --- attitude modifiers ---
-        if self._mock_attitude > 70.0 and customer_happy:
-            reward += 5.0
+        # --- low-attitude wait penalty ---
         if self._mock_attitude < 30.0 and action_name == "wait":
             reward -= 5.0
 
         # --- time / patience decay ---
-        self._mock_patience = max(0.0, self._mock_patience - 0.01)  # was 0.05
+        self._mock_patience = max(0.0, self._mock_patience - 0.01)
         self._mock_time = min(1.0, self._mock_time + 0.02)
 
         if self._mock_patience <= 0.0 and not terminated:
             reward -= 10.0
             terminated = True
             customer_angry = True
-            self._mock_attitude = float(np.clip(self._mock_attitude - 5.0, 0.0, 100.0))
+
+        # --- manager feedback is PER ORDER (only on termination) ---
+        feedback_given = "none"
+        if terminated:
+            if self.feedback_mode == "never":
+                if customer_happy:
+                    self._mock_attitude -= 1.0  # ignored good work
+            elif self.feedback_mode == "always":
+                if customer_happy:
+                    feedback_given = "praise"
+                    reward += 15.0
+                    self._mock_attitude += 5.0
+                elif customer_angry:
+                    feedback_given = "criticism"
+                    reward -= 15.0
+                    self._mock_attitude -= 10.0
+            else:  # sparse_10
+                if self.np_random.random() < 0.10:
+                    if customer_happy:
+                        feedback_given = "praise"
+                        reward += 15.0
+                        self._mock_attitude += 5.0
+                    elif customer_angry:
+                        feedback_given = "criticism"
+                        reward -= 15.0
+                        self._mock_attitude -= 10.0
+                else:
+                    if customer_happy:
+                        self._mock_attitude -= 1.0
+
+            # --- customer reaction attitude updates ---
+            if customer_happy:
+                self._mock_attitude += 2.0
+            if customer_angry:
+                self._mock_attitude -= 5.0
+
+            self._mock_attitude = float(np.clip(self._mock_attitude, 0.0, 100.0))
+
+            # --- loyalty bonus ---
+            if self._mock_attitude > 70.0 and customer_happy:
+                reward += 5.0
+
+        self._mock_feedback = feedback_given
+        self._mock_attitude = float(np.clip(self._mock_attitude, 0.0, 100.0))
 
         if self.current_step_count >= self.max_steps:
             truncated = True

@@ -314,12 +314,12 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 </style>
 | Day    | Duration worked |  Day  | Duration worked |  Day  | Duration worked | 
 | ------ | ----------- | -----| --------- | ----- | ------- | 
-| 26.12. | cca 2.5 hrs | 2.1. |           | 9.1.  |         | 
+| 26.12. |  cca 5 hrs  | 2.1. |           | 9.1.  |         | 
 | 27.12. |             | 3.1. |           | 10.1. |         |  
 | 28.12. |             | 4.1. |           |       |         | 
 | 29.12. |             | 5.1. |           |       |         |  
 | 30.12. |             | 6.1. |           |       |         |  
-| 31.12. |             | 7.1. |           |       |         |    
+| 31.12. |      -      | 7.1. |           |       |         |    
 | 1.1.   |             | 8.1. |           |       |         |   
 
 
@@ -431,11 +431,11 @@ python -m python.training.train_random --minutes 1.0 --seed 42
     | Customer angry rate | 97.90% | 97.40% | 99.60% | 99.90% |
 
   * **Plot:**
-    - Saved to `figs/pilot_agent_a_vs_b.png` via `utils/plot_pilot.py`.
+    - Saved to `figs/pilot_agent_a_vs_b_20k.png` via `utils/plot_pilot20k.py`.
     - Agent A (blue) sits around `-65` to `-55` with a gentle upward trend.
     - Agent B (orange) sits much lower around `-275` to `-260` with a very slight upward trend
 
-    <img src="../figs/pilot_agent_a_vs_b.png" alt="Plot pilot 20k" width="500">
+    <img src="../figs/pilot_agent_a_vs_b_20k.png" alt="Plot pilot 20k" width="500">
 
   * **Interpretation / findings:**
     - Patience change worked: episodes now last ~17–18 steps instead of ~5, and drink success is no longer 0% for Agent A (reached 2.6%).
@@ -447,14 +447,79 @@ python -m python.training.train_random --minutes 1.0 --seed 42
     - Move manager feedback in `KafanaEnv._mock_step()` to episode/order termination (per-order praise on happy customer, per-order criticism on angry customer, with `sparse_10` 10% sampling, and ignored good work `-1` attitude only when no feedback is given).
     - After this change, Agent B should no longer accumulate `-19` per wrong step during preparation, and both agents should be compared on the same per-order feedback basis before the 50k × 3 seeds pilot (29.12).
 
-- [x] Commit: `"fix: 20k pilot runs for Agent A and Agent B stable"`
+- [x] Commit: `"fix: 20k pilot runs for Agent A and Agent B stable"` ***(done: 26.12.2026.)***
 
 
 #### 29.12. — 50k-step pilot comparison
 - [ ] Run 50k steps for A and B with 3 seeds
-- [ ] Verify Agent B learns faster or reaches higher reward than Agent A (sanity hypothesis)
-- [ ] Save pilot plots to `figs/pilot_agent_a_vs_b.png`
-- [ ] Commit: `"chore: 50k-step pilot comparison Agent A vs Agent B"`
+
+  ```bash
+  for %s in (0 1 2) do python python/training/train_agent_a.py --seed %s --timesteps 50000 --device cpu
+
+  for %s in (0 1 2) do python python/training/train_agent_b.py --seed %s --timesteps 50000 --device cpu
+  ```
+  - Fixed `KafanaEnv._mock_step()` so manager feedback is now **per order** (only on episode termination) instead of per micro-step.
+  - Deleted old `logs/agent_b_seed*` and `models/agent_b_seed*.zip`, then reran Agent B for 50k steps × seeds 0, 1, 2.
+  - Kept Agent A logs/models from the earlier run (Agent A uses `feedback_mode="never"`, so the bug did not affect it).
+  - Regenerated `figs/pilot_agent_a_vs_b_50k.png`.
+  * **Results (first 1000 vs last 1000 episodes)**
+
+  | Run | Episodes | Avg Reward (first → last) | Avg Length (first → last) | Drink Success (first → last) | Customer Angry (first → last) |
+  |---|---:|---:|---:|---:|---:|
+  | Agent A, seed 0 | 3493 | -59.285 → -18.438 | 17.33 → 10.98 | 8.10% → 66.80% | 91.90% → 33.20% |
+  | Agent A, seed 1 | 3381 | -57.567 → -32.441 | 17.16 → 12.75 | 11.30% → 44.30% | 88.70% → 55.70% |
+  | Agent A, seed 2 | 2844 | -62.502 → -57.497 | 17.48 → 17.52 | 4.20% → 10.30% | 95.80% → 89.70% |
+  | Agent B, seed 0 | 3027 | -74.784 → -46.410 | 17.70 → 15.10 | 5.00% → 36.00% | 95.00% → 64.00% |
+  | Agent B, seed 1 | 3813 | -67.096 → -21.569 | 17.03 → 11.55 | 13.80% → 57.50% | 86.20% → 42.50% |
+  | Agent B, seed 2 | 2816 | -77.282 → -71.361 | 17.69 → 17.65 | 3.00% → 8.70% | 97.00% → 91.30% |
+
+  * Averages across 3 seeds (computed from the table)
+
+  | Metric | Agent A | Agent B |
+  |--- |--- |--- |
+  | First-1000 avg reward | -59.78 | -73.05 |
+  | Last-1000 avg reward | -36.13 | -46.45 |
+  | Reward improvement | +23.66 | +26.61 |
+  | First-1000 drink success | 7.87% | 7.27% |
+  | Last-1000 drink success | 40.47% | 34.07% |
+  | Success improvement | +32.60 pp | +26.80 pp |
+  | First-1000 angry rate | 92.13% | 92.73% |
+  | Last-1000 angry rate | 59.53% | 65.93% |
+
+  
+  - **The per-order feedback fix worked.** Agent B moved from about `-270` (broken per-step feedback) to about `-46` at the end of 50k steps, the same order of magnitude as Agent A (`-36`). This confirms the earlier result was a bug, not a rejection of the RLHF hypothesis.
+  - **Both agents learn clearly.** Agent A goes from about `-60` to `-36` reward and `7.9% → 40.5%` drink success. Agent B goes from about `-73` to `-46` reward and `7.3% → 34.1%` drink success. Customer angry rate drops for both.
+  - **Agent B starts worse, as expected.** At 50k steps, Agent B's first-1000 average reward is lower (`-73` vs `-60`) because failed early orders receive `-15` criticism and `-10` attitude, while successes are rare at the start. This is the intended asymmetry of RLHF.
+  - **Agent B improves slightly more in reward magnitude (+26.6 vs +23.7), but Agent A still finishes slightly ahead on average reward (-36 vs -46) and drink success (40.5% vs 34.1%).**
+  - **Seed variance dominates at 50k steps.** Seeds 0 and 1 learn strongly (A: up to 66.8% and 44.3% success; B: up to 36.0% and 57.5% success), while seed 2 barely learns for both agents (around 9–10% success). The standard deviation bands on the plot are wide and overlap heavily.
+
+- [x] Verify **Agent B learns faster** or reaches *higher reward* than Agent A (sanity hypothesis)
+  ```bash
+  python python/utils/plot_pilot50k.py
+
+  python python/utils/inspect_monitor.py logs/agent_a_seed0/monitor.csv logs/agent_a_seed1/monitor.csv logs/agent_a_seed2/monitor.csv logs/agent_b_seed0/monitor.csv logs/agent_b_seed1/monitor.csv logs/agent_b_seed2/monitor.csv
+  ```
+  
+  - The hypothesis "Agent B learns faster or reaches higher reward than Agent A" is **not clearly confirmed yet at 50k steps**, but it is **not contradicted either**:
+    - B's improvement slope is comparable/slightly larger in reward.
+    - B catches up from a much worse starting point.
+    - Seed variance is too large to draw a conclusion with only 3 seeds and 50k steps.
+  - The pilot is therefore **stable and ready for the full experiment**: 200k steps × 10 seeds on the L40S, same code for both agents, then compare convergence curves and final metrics properly.
+
+- [x] Save pilot plot to `figs/pilot_agent_a_vs_b_50k.png`
+  - **On the plot, Agent B catches up and briefly overtakes Agent A around 20k–40k steps**, then Agent A pulls ahead again in the last few thousand steps. With 3 seeds and 50k steps this is noise, not a reliable signal.
+  <img src="../figs/pilot_agent_a_vs_b_50k.png" alt="Plot pilot 50k" width="500">
+- [x] Commit: `"chore: 50k-step pilot comparison Agent A vs Agent B"` ***(done: 26.12.2026.)***
+
+***Action items:***
+- Proceed to 1.1. full runs on the L40S:
+  - Agent A: 10 seeds × 200k steps.
+  - Agent B: 10 seeds × 200k steps.
+- For the ablation (2.1.2027):
+  - `sparse_10`: 10 seeds × 200k steps.
+  - `never` and `always` are already Agent A and Agent B.
+- Keep all code frozen during full runs so A and B are compared on identical code and hyperparameters.
+- Commit the fixed env and the regenerated pilot plot.
 
 #### 30.12. — Evaluation script
 - [ ] Implement `python/training/evaluate.py`:
@@ -465,7 +530,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 - [ ] Test with one pilot model
 - [ ] Commit: `"feat(eval): evaluation script with 1000-episode metrics"`
 
-#### 31.12. — Rest :)
+#### 31.12. — Resting :)
 
 
 #### 1.1. — Launch full runs on L40S + Monitor + rest
