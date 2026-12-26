@@ -368,6 +368,18 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 
 - [x] Commit: `"feat(training): DQN training scripts for Agent A and Agent B"` ***(done: 26.12.2026.)***
 
+**NOTE**: I got this msg when running `python python/training/train_agent_b.py --seed 0 --timesteps 5000 --device cpu`:
+
+      ImportError: DLL load failed while importing _C: An Application Control policy has blocked this file.
+
+  **fix**: Turn off Smart App Control
+1. Open **Windows Security** (search "Windows Security" in the Settings).
+2. Go to **App & browser control**.
+3. Under **Smart App Control**, click **Smart App Control settings**.
+4. Set it to **Off**.
+
+        ⚠️ Important: Once Smart App Control is turned off, Windows does not allow you to turn it back on without reinstalling Windows. Only do this if you are okay with that (most developers turn it off because it blocks many legitimate ML tools).
+
 #### 28.12. — Pilot runs + debugging
 - [ ] Run 20k-step pilot for A and B
 - [ ] Inspect: reward curve, episode length, termination rate, drink success rate
