@@ -11,7 +11,7 @@ The game serves as an **RLHF (Reinforcement Learning from Human Feedback)** expe
 
 ***Current status (as of 27.12.2026.)**:* 
 <p align="left">
-  <img src="figs/week4_update.png" alt="Current status of the game" width="500">  
+  <img src="figs/week4_update.png" alt="Current status of the game" width="450">  
   <img src="figs/random_policy_rewards.png" alt="Random Policy rewards" width="350">
 </p>
 
