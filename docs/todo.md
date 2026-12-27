@@ -322,7 +322,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 | Day    | Duration worked |  Day  | Duration worked |  Day  | Duration worked | 
 | ------ | ----------- | -----| --------- | ----- | ------- | 
 | 26.12. | cca 5.5 hrs | 2.1. |           | 9.1.  |         | 
-| 27.12. | cca 3 hrs   | 3.1. |           | 10.1. |         |  
+| 27.12. | cca 4 hrs   | 3.1. |           | 10.1. |         |  
 | 28.12. |             | 4.1. |           |       |         | 
 | 29.12. |             | 5.1. |           |       |         |  
 | 30.12. |             | 6.1. |           |       |         |  
@@ -332,7 +332,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 
 ### Week 1: 26.12.2026 – 1.1.2027 — Wire feedback + implement training scripts
 
-#### 26.12. — Manager feedback + attitude inside KafanaEnv
+#### 2.1.1. Manager feedback + attitude inside KafanaEnv
 - [x] Add `feedback_mode` parameter to `KafanaEnv`:
   - `"never"` (Agent A: always "none")
   - `"always"` (Agent B: manager gives praise/criticism based on drink outcome)
@@ -354,7 +354,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 - [x] Commit: `"feat(env): manager feedback modes + attitude update in KafanaEnv"` ***(done: 26.12.2026.)***
 
 
-#### 27.12. — Training scripts for Agent A and Agent B
+#### 2.1.2. Training scripts for Agent A and Agent B
 - [x] Create shared training config in `python/configs/hyperparams.yaml`:
   - DQN, `gamma=0.99`, replay buffer, target network, epsilon decay
   - total timesteps = 200,000 per seed (adjust after pilot)
@@ -387,7 +387,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 
         ⚠️ Important: Once Smart App Control is turned off, Windows does not allow you to turn it back on without reinstalling Windows. Only do this if you are okay with that (most developers turn it off because it blocks many legitimate ML tools).
 
-#### 28.12. — Pilot runs + debugging
+#### 2.1.3. Pilot runs + debugging
 - [x] Run 20k-step pilot for A and B
 - [x] Inspect: reward curve, episode length, termination rate, drink success rate
 - [x] Fix reward scaling / episode truncation / replay buffer issues if any
@@ -457,8 +457,8 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 - [x] Commit: `"fix: 20k pilot runs for Agent A and Agent B stable"` ***(done: 26.12.2026.)***
 
 
-#### 29.12. — 50k-step pilot comparison
-- [ ] Run 50k steps for A and B with 3 seeds
+#### 2.1.4. 50k-step pilot comparison
+- [x] Run 50k steps for A and B with 3 seeds
 
   ```bash
   for %s in (0 1 2) do python python/training/train_agent_a.py --seed %s --timesteps 50000 --device cpu
@@ -518,17 +518,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
   <img src="../figs/pilot_agent_a_vs_b_50k.png" alt="Plot pilot 50k" width="500">
 - [x] Commit: `"chore: 50k-step pilot comparison Agent A vs Agent B"` ***(done: 26.12.2026.)***
 
-***Action items:***
-- Proceed to 1.1. full runs on the L40S:
-  - Agent A: 10 seeds × 200k steps.
-  - Agent B: 10 seeds × 200k steps.
-- For the ablation (2.1.2027):
-  - `sparse_10`: 10 seeds × 200k steps.
-  - `never` and `always` are already Agent A and Agent B.
-- Keep all code frozen during full runs so A and B are compared on identical code and hyperparameters.
-- Commit the fixed env and the regenerated pilot plot.
-
-#### 30.12. — Evaluation script
+#### 2.1.5. Evaluation script
 - [x] Implement `python/training/evaluate.py`:
   - loads a trained model
   - runs 1,000 episodes without exploration
@@ -547,10 +537,8 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 
 - [x] Commit: `"feat(eval): evaluation script with 1000-episode metrics"` ***(done: 26.12.2026.)***
 
-#### 31.12. — Resting :)
 
-
-#### 1.1. — Launch full runs on L40S + Monitor + rest
+#### 2.1.6. Launch full runs on L40S + Monitor + rest
 - [x] `git push` latest code
 - [x] On server: `git clone`, `python -m venv .venv`, `pip install -r requirements.txt`
 - [x] Verify `torch.cuda.is_available()` and `nvidia-smi` shows L40S
@@ -599,7 +587,7 @@ Output:
 
 `"never"` is already Agent A (0% feedback), `"always"` is Agent B (100%)
 
-#### 2.1. — Feedback-frequency ablation
+#### 2.2.1. Feedback-frequency ablation
 - [ ] Add `sparse_25`, `sparse_50`, `sparse_75`, and `sparse_90`to the design (change in `python/envs/kafana_env.py`)
 - [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
 - [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
@@ -609,12 +597,12 @@ Output:
 - [ ] Launch `"sparse_90"` runs: 10 seeds × 200k steps
 - [ ] Commit: `"chore: feedback-frequency ablation runs launched"`
 
-#### 3.1. — Collect results
+#### 2.2.2. Collect results
 - [ ] Pull all runs / logs / summary JSONs back to laptop
 - [ ] Move small result JSONs to `figs/` (logs/ and models/ are gitignored)
 - [ ] Commit: `"results: raw experiment summaries in figs/"`
 
-#### 4.1. — Convergence plots
+#### 2.2.3. Convergence plots
 - [ ] Generate:
   - `figs/convergence_agent_a_vs_b.png` (mean ± std across 10 seeds)
   - `figs/ablation_feedback_freq.png` (100% vs 10% vs 0%)
@@ -622,7 +610,7 @@ Output:
   - `figs/angry_customer_rate_bar.png`
 - [ ] Commit: `"results: convergence and ablation plots"`
 
-#### 5.1. — Evaluation runs + metrics table
+#### 2.2.4. Evaluation runs + metrics table
 - [ ] Run `evaluate.py` for all 10 seeds × Agent A, Agent B, ablation variants
 - [ ] 1,000 test episodes per seed
 - [ ] Build results table (mean ± std):
@@ -633,35 +621,32 @@ Output:
 - [ ] Save table to `figs/results_table.md` and JSON
 - [ ] Commit: `"results: evaluation table 10 seeds × 1000 episodes"`
 
-#### 6.1. — Write Results + Discussion + Conclusion
+#### 2.2.5. Write Results + Discussion + Conclusion
 - [ ] Update `docs/private/report.md`:
   - Results: Agent A vs B, ablation, metrics table
   - Discussion: does feedback help? is sparse feedback enough? negativity bias effects
   - Conclusion: answer the one-sentence project question
 - [ ] Commit: `"docs: results, discussion, conclusion"`
 
-#### 7.1. — Write Introduction + Literature Review + Abstract
+#### 2.2.6. Write Introduction + Literature Review + Abstract
 - [ ] Introduction: problem, motivation, RLHF framing
 - [ ] Literature Review: expand bullet points into paragraphs using the recent papers
 - [ ] Abstract: 150–250 words
 - [ ] Commit: `"docs: introduction, literature review, abstract"`
 
-#### 8.1. — Full report review
+#### 2.2.7. Full report review
 - [ ] Check all numbers match `figs/` JSONs
 - [ ] Check all citations exist and are accurate
 - [ ] Read report end-to-end for consistency
 - [ ] Commit: `"docs: final report review"`
 
-#### 9.1. — Freeze Kafich-RL
+#### 2.2.8. Freeze Kafich-RL
 - [ ] Final commit: `"final: course experiment complete"`
 - [ ] Tag: `git tag -a v1.0-course-submission -m "Final course prototype"`
 - [ ] Push tag: `git push origin v1.0-course-submission`
 - [ ] Verify `Kafich-game` has latest `real_game.md` (sync if needed)
 - [ ] Do NOT touch `Kafich-RL` Godot files after this point
 
-#### 10.1. — Buffer / submission
-- [ ] Submit report + code
-- [ ] Prepare backup demo recording if not already done
 
 ## Phase 3: The real game design integration (due cca mid Feb 2027)
 
