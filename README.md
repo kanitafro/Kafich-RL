@@ -9,14 +9,19 @@
 
 The game serves as an **RLHF (Reinforcement Learning from Human Feedback)** experiment. It investigates how intermittent, sparse human feedback (praise/criticism) affects the convergence speed and final performance of an RL agent learning a multi-step sequential task in a stochastic environment.
 
+***Current status (as of 27.12.2026.)**:* 
 <p align="left">
-  <img src="figs/week4_update.png" alt="Current status of the game" width="400">  
+  <img src="figs/week4_update.png" alt="Current status of the game" width="500">  
   <img src="figs/random_policy_rewards.png" alt="Random Policy rewards" width="350">
 </p>
 
-***Current status (as of 26.12.2026.)**:* 
 * **LEFT**: *Human player is white cylinder (movable), agent is blue cylinder behind the counter, customers (pink cylinders) spawn every 5s. Top-right buttons are for testing the order steps for 'Latte'. Customers leave after getting their order right. No RL yet, the buttons are pressed by the human player.*
 * **RIGHT**: *Ran the random policy (baseline) for 60 minutes. Baseline establishes a clear negative performance floor for DQN Agents A and B to improve upon*
+
+<img src="figs/convergence_agent_a_vs_b.png" alt="Current status of the game" width="500">
+
+* **EXPERIMENT 2 RAN:** *Agent A (no manager feedback) vs Agent B (always get manager feedback) comparison with 10 seeds*
+
 
 ## Table of Contents
 
@@ -169,6 +174,6 @@ To make the environment richer, I added 2 extra actions to the action space:
 ## 5. Experimental Plan
 1. **Sanity Check:** Run a random policy to ensure the bridge works.
 2. **Main Comparison:** Agent A (No Manager Feedback) vs. Agent B (With Manager Feedback).
-3. **Ablation:** Vary manager feedback frequency (100% vs. 10% vs. 0%).
+3. **Ablation:** Vary manager feedback frequency (100% vs. 90% vs. 75% vs 50% vs. 25% vs. 10% vs. 0%).
 
 **Metrics:** Convergence speed, final average reward, drink accuracy, customer satisfaction.

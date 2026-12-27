@@ -92,7 +92,7 @@
   - **Phase 1** (now → 20.12.2026): `Kafich-RL` is primary. `Kafich-game` is scaffold only.
   - **Phase 2** (21.12.2026 → 22.1.2027(finals start)): Copy attitude.py + reward constants from Kafich-RL to Kafich-game.
   - **Phase 3** (until mid Feb): Kafich-game is primary. Kafich-RL is frozen.
-  - real_game.md is the only shared file. Sync manually when meaningful changes occur.
+  - `real_game.md` is the only shared file. Sync manually when meaningful changes occur.
 - [x] Define what am I presenting: the results of the experiment with DQN BUT how do I demonstrate the game?
   - 10-min presentation: 1 min motivation, 9 min DQN results, 3 min Godot demo, 2 min real-game translation, + Q&A.
   - Live demo: Agent A vs Agent B side-by-side in Godot, both loading trained models via Python bridge.
@@ -321,8 +321,8 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 </style>
 | Day    | Duration worked |  Day  | Duration worked |  Day  | Duration worked | 
 | ------ | ----------- | -----| --------- | ----- | ------- | 
-| 26.12. |  cca 5.5 hrs  | 2.1. |           | 9.1.  |         | 
-| 27.12. |             | 3.1. |           | 10.1. |         |  
+| 26.12. | cca 5.5 hrs | 2.1. |           | 9.1.  |         | 
+| 27.12. | cca 2.5 hrs | 3.1. |           | 10.1. |         |  
 | 28.12. |             | 4.1. |           |       |         | 
 | 29.12. |             | 5.1. |           |       |         |  
 | 30.12. |             | 6.1. |           |       |         |  
@@ -551,23 +551,61 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 
 
 #### 1.1. — Launch full runs on L40S + Monitor + rest
-- [ ] `git push` latest code
-- [ ] On server: `git clone`, `python -m venv .venv`, `pip install -r requirements.txt`
-- [ ] Verify `torch.cuda.is_available()` and `nvidia-smi` shows L40S
-- [ ] Launch:
-  - [ ] Agent A: 10 seeds × 200k steps
-  - [ ] Agent B: 10 seeds × 200k steps
-- [ ] Use parallel envs (e.g., 16) if possible
-- [ ] Commit locally: `"chore: full experiment config for 10 seeds"`
+- [x] `git push` latest code
+- [x] On server: `git clone`, `python -m venv .venv`, `pip install -r requirements.txt`
+- [x] Verify `torch.cuda.is_available()` and `nvidia-smi` shows L40S
+- [x] Launch:
+  - [x] Agent A: 10 seeds × 200k steps
+    ```bash 
+    for s in 0 1 2 3 4 5 6 7 8 9; do
+      python python/training/train_agent_a.py --seed $s --timesteps 200000 --device cuda
+    done
+    ```
+  - [x] Agent B: 10 seeds × 200k steps
+    ```bash 
+    for s in 0 1 2 3 4 5 6 7 8 9; do
+      python python/training/train_agent_b.py --seed $s --timesteps 200000 --device cuda
+    done
+    ```
+- [x] Commit locally: `"chore: full experiment 2 config for 10 seeds"`
 
-- [ ] Check training logs for crashes / NaN / slow convergence
-- [ ] Let runs finish in background
+- [x] Check training logs for crashes / NaN / slow convergence
+- [x] Let runs finish in background
+
+---
+
+**NOTE:** *Results are explained in `docs/private/runs.md` using results of evaluation, plotting, and analysis with the 3 commands below*
+  ```bash
+  for s in 0 1 2 3 4 5 6 7 8 9; do
+    python python/training/evaluate.py --model models/agent_a_seed$s.zip --agent a --seed $s --episodes 1000
+    python python/training/evaluate.py --model Smodels/agent_b_seed$s.zip --agent b --seed $s --episodes 1000
+  done
+
+  python python/utils/plotting.py --seeds 0 1 2 3 4 5 6 7 8 9
+
+  python python/utils/analysis.py --seeds 0 1 2 3 4 5 6 7 8 9
+  ```
+Output:
+- `figs/convergence_agent_a.png`
+- `figs/convergence_agent_b.png`
+- `figs/convergence_agent_a_vs_b.png`
+- `figs/analysis_summary.md` (and `.json`)
+
+---
 
 ### Week 2: 2.1.2027 – 10.1.2027 — Ablation, analysis, writing
 
+**Experiment 3 (Ablation):** Vary manager feedback frequency (100% vs. 90% vs. 75% vs 50% vs. 25% vs. 10% vs. 0%).
+
 #### 2.1. — Feedback-frequency ablation
-- [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
 - [ ] `"never"` is already Agent A (0% feedback), `"always"` is Agent B (100%)
+- [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
+- [ ] Add `sparse_25`, `sparse_50`, `sparse_75`, and `sparse_90`to the design (change in `python/envs/kafana_env.py`)
+- [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
+- [ ] Launch `"sparse_25"` runs: 10 seeds × 200k steps
+- [ ] Launch `"sparse_50"` runs: 10 seeds × 200k steps
+- [ ] Launch `"sparse_75"` runs: 10 seeds × 200k steps
+- [ ] Launch `"sparse_90"` runs: 10 seeds × 200k steps
 - [ ] Commit: `"chore: feedback-frequency ablation runs launched"`
 
 #### 3.1. — Collect results
