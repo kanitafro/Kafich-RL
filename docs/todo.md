@@ -322,7 +322,7 @@ python -m python.training.train_random --minutes 1.0 --seed 42
 | Day    | Duration worked |  Day  | Duration worked |  Day  | Duration worked | 
 | ------ | ----------- | -----| --------- | ----- | ------- | 
 | 26.12. | cca 5.5 hrs | 2.1. |           | 9.1.  |         | 
-| 27.12. | cca 2.5 hrs | 3.1. |           | 10.1. |         |  
+| 27.12. | cca 3 hrs   | 3.1. |           | 10.1. |         |  
 | 28.12. |             | 4.1. |           |       |         | 
 | 29.12. |             | 5.1. |           |       |         |  
 | 30.12. |             | 6.1. |           |       |         |  
@@ -597,10 +597,11 @@ Output:
 
 **Experiment 3 (Ablation):** Vary manager feedback frequency (100% vs. 90% vs. 75% vs 50% vs. 25% vs. 10% vs. 0%).
 
+`"never"` is already Agent A (0% feedback), `"always"` is Agent B (100%)
+
 #### 2.1. — Feedback-frequency ablation
-- [ ] `"never"` is already Agent A (0% feedback), `"always"` is Agent B (100%)
-- [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
 - [ ] Add `sparse_25`, `sparse_50`, `sparse_75`, and `sparse_90`to the design (change in `python/envs/kafana_env.py`)
+- [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
 - [ ] Launch `"sparse_10"` runs: 10 seeds × 200k steps
 - [ ] Launch `"sparse_25"` runs: 10 seeds × 200k steps
 - [ ] Launch `"sparse_50"` runs: 10 seeds × 200k steps
